@@ -1,0 +1,239 @@
+{
+  "version": "6b8e666d5826d3c0784d2bd16c1d309b296f1b7b",
+  "interval": 500,
+  "active": true,
+  "startup_behavior": 1,
+  "variables": [
+    {
+      "name": "SpielAktiv",
+      "saveAction": 2,
+      "defaultValue": "nein"
+    }
+  ],
+  "macros": [
+    {
+      "name": "1. Game geschlossen / Crash -> Chatting",
+      "group": false,
+      "pauseSaveBehavior": 2,
+      "pause": false,
+      "parallel": false,
+      "checkConditionsInParallel": false,
+      "actionTriggerMode": 1,
+      "skipExecOnStart": false,
+      "stopActionsIfNotDone": false,
+      "useShortCircuitEvaluation": true,
+      "useCustomConditionCheckInterval": false,
+      "registerHotkeys": false,
+      "conditions": [
+        {
+          "id": "variable",
+          "logic": 0,
+          "durationModifier": {
+            "time_constraint": 0,
+            "seconds": {
+              "value": { "value": 0, "type": 0 },
+              "unit": 0,
+              "version": 1
+            }
+          },
+          "variableName": "SpielAktiv",
+          "variable2Name": "",
+          "strValue": "ja",
+          "numValue": 0,
+          "condition": 0,
+          "regexConfig": { "enable": false, "partial": false, "options": 0 },
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        },
+        {
+          "id": "scene",
+          "logic": 101,
+          "durationModifier": {
+            "time_constraint": 0,
+            "seconds": {
+              "value": { "value": 0, "type": 0 },
+              "unit": 0,
+              "version": 1
+            }
+          },
+          "sceneSelection": { "type": 0, "name": "", "canvasSelection": "" },
+          "type": 60,
+          "pattern": "^(PoE2|Edel Ingame|WOW|Wardogs)$",
+          "useTransitionTargetScene": true,
+          "regexConfig": { "enable": true, "partial": false, "options": 0 },
+          "version": 1,
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        },
+        {
+          "id": "process",
+          "logic": 103,
+          "durationModifier": {
+            "time_constraint": 0,
+            "seconds": {
+              "value": { "value": 0, "type": 0 },
+              "unit": 0,
+              "version": 1
+            }
+          },
+          "process": "^(PathOfExile.*\\.exe|FortniteClient-Win64-Shipping\\.exe|(RedM|FiveM).*GTAProcess\\.exe|GTA5.*\\.exe|RDR2\\.exe|Wow.*\\.exe|WardogsClient.*\\.exe|PioneerGame\\.exe|bg3(_dx11)?\\.exe|Brotato\\.exe|eldenring\\.exe|foundation\\.exe|Hades2?\\.exe|Mechabellum\\.exe|ProjectZomboid64\\.exe|Stardew Valley\\.exe|Subnautica2\\.exe|Supermarket Together\\.exe|valheim\\.exe|KingdomCome\\.exe|BeyondTwoSouls\\.exe|HuntGame\\.exe|DeltaForce.*\\.exe|pillars\\.exe)$",
+          "regexConfig": { "enable": true, "partial": false, "options": 1 },
+          "focus": false,
+          "checkPath": false,
+          "processPath": "",
+          "pathRegex": { "enable": false, "partial": false, "options": 0 },
+          "version": 2,
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "scene_switch",
+          "action": 0,
+          "index": { "value": 1, "type": 0 },
+          "sceneSelection": { "type": 0, "name": "Chatting", "canvasSelection": "" },
+          "transitionType": 1,
+          "transition": "",
+          "duration": {
+            "value": { "value": 0, "type": 0 },
+            "unit": 0,
+            "version": 1
+          },
+          "blockUntilTransitionDone": false,
+          "sceneType": 0,
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        },
+        {
+          "id": "variable",
+          "variableName": "SpielAktiv",
+          "variable2Name": "",
+          "strValue": "nein",
+          "condition": 0,
+          "version": 1,
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        }
+      ],
+      "elseActions": []
+    },
+    {
+      "name": "2. Spiel-Status verfolgen",
+      "group": false,
+      "pauseSaveBehavior": 2,
+      "pause": false,
+      "parallel": false,
+      "checkConditionsInParallel": false,
+      "actionTriggerMode": 1,
+      "skipExecOnStart": false,
+      "stopActionsIfNotDone": false,
+      "useShortCircuitEvaluation": true,
+      "useCustomConditionCheckInterval": false,
+      "registerHotkeys": false,
+      "conditions": [
+        {
+          "id": "process",
+          "logic": 0,
+          "durationModifier": {
+            "time_constraint": 0,
+            "seconds": {
+              "value": { "value": 0, "type": 0 },
+              "unit": 0,
+              "version": 1
+            }
+          },
+          "process": "^(PathOfExile.*\\.exe|FortniteClient-Win64-Shipping\\.exe|(RedM|FiveM).*GTAProcess\\.exe|GTA5.*\\.exe|RDR2\\.exe|Wow.*\\.exe|WardogsClient.*\\.exe|PioneerGame\\.exe|bg3(_dx11)?\\.exe|Brotato\\.exe|eldenring\\.exe|foundation\\.exe|Hades2?\\.exe|Mechabellum\\.exe|ProjectZomboid64\\.exe|Stardew Valley\\.exe|Subnautica2\\.exe|Supermarket Together\\.exe|valheim\\.exe|KingdomCome\\.exe|BeyondTwoSouls\\.exe|HuntGame\\.exe|DeltaForce.*\\.exe|pillars\\.exe)$",
+          "regexConfig": { "enable": true, "partial": false, "options": 1 },
+          "focus": false,
+          "checkPath": false,
+          "processPath": "",
+          "pathRegex": { "enable": false, "partial": false, "options": 0 },
+          "version": 2,
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "variable",
+          "variableName": "SpielAktiv",
+          "variable2Name": "",
+          "strValue": "ja",
+          "condition": 0,
+          "version": 1,
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        }
+      ],
+      "elseActions": [
+        {
+          "id": "variable",
+          "variableName": "SpielAktiv",
+          "variable2Name": "",
+          "strValue": "nein",
+          "condition": 0,
+          "version": 1,
+          "segmentSettings": {
+            "collapsed": false,
+            "varMappingExpanded": false,
+            "useCustomLabel": false,
+            "customLabel": "",
+            "enabled": true,
+            "version": 2,
+            "varMappings": []
+          }
+        }
+      ]
+    }
+  ]
+}

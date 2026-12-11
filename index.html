@@ -1,444 +1,766 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doppel XP - The Gentlemen Stream Suite</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #060a07;
-            --panel-bg: #0d1710;
-            --gold-bright: #f0d57e;
-            --gold-metallic: #c8a84b;
-            --text-light: #f7f2e4;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#06120c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Doppel XP Plan">
+  <meta name="application-name" content="Doppel XP Streamplan">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <title>DOPPEL XP • Streamplan Creator &amp; Salon Exporter</title>
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <!-- Google Fonts: Luxury Serif & Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:ital,wght@0,500;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,500;1,600;1,700&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            font-family: 'Montserrat', sans-serif;
-            min-height: 100vh;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
+  <!-- FontAwesome 6 Pro/Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-        .hub-container {
-            max-width: 1100px;
-            width: 100%;
-        }
+  <!-- html2canvas for High-Res Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-        .header {
-            text-align: center;
-            margin-bottom: 35px;
-        }
-
-        .header h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 38px;
-            font-weight: 900;
-            color: var(--gold-bright);
-            letter-spacing: 3px;
-            margin-bottom: 8px;
-        }
-
-        .header p {
-            color: rgba(247, 242, 228, 0.7);
-            font-size: 14px;
-        }
-
-        .team-pill {
-            display: inline-block;
-            background: rgba(200, 168, 75, 0.15);
-            border: 1px solid var(--gold-metallic);
-            color: var(--gold-bright);
-            padding: 5px 20px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            margin-top: 12px;
-        }
-
-        .section-category {
-            font-family: 'Cinzel', serif;
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--gold-bright);
-            letter-spacing: 2px;
-            border-bottom: 1px solid rgba(200, 168, 75, 0.3);
-            padding-bottom: 8px;
-            margin: 30px 0 16px 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 18px;
-        }
-
-        .hub-card {
-            background: linear-gradient(180deg, #0e1911 0%, #060a07 100%);
-            border: 1.5px solid rgba(200, 168, 75, 0.4);
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.8);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: all 0.2s;
-        }
-
-        .hub-card:hover {
-            border-color: var(--gold-bright);
-            box-shadow: 0 10px 30px rgba(200, 168, 75, 0.2);
-            transform: translateY(-2px);
-        }
-
-        .hub-card-title {
-            font-family: 'Cinzel', serif;
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--gold-bright);
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .hub-card-desc {
-            font-size: 12px;
-            color: rgba(247, 242, 228, 0.65);
-            line-height: 1.5;
-            margin-bottom: 16px;
-        }
-
-        .btn-link {
-            display: block;
-            text-align: center;
-            background: linear-gradient(180deg, #c8a84b 0%, #9e7f2b 100%);
-            border: 1px solid #ffd875;
-            color: #060a07;
-            font-family: 'Cinzel', serif;
-            font-size: 12px;
-            font-weight: 800;
-            padding: 9px;
-            border-radius: 4px;
-            text-decoration: none;
-            letter-spacing: 1px;
-            transition: all 0.2s;
-        }
-        .btn-link:hover {
-            background: linear-gradient(180deg, #e7ca6d 0%, #b89332 100%);
-            box-shadow: 0 0 12px rgba(231, 202, 109, 0.5);
-        }
-
-        .btn-secondary {
-            background: #111e14;
-            border: 1px solid rgba(200, 168, 75, 0.35);
-            color: var(--gold-bright);
-            margin-top: 6px;
-        }
-        .btn-secondary:hover {
-            background: #1a3020;
-            border-color: var(--gold-bright);
-            color: #fff;
-        }
-
-        .guide-box {
-            background: #09120b;
-            border: 1px solid rgba(200, 168, 75, 0.3);
-            border-radius: 8px;
-            padding: 22px;
-            margin-top: 40px;
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        .guide-box h3 {
-            font-family: 'Cinzel', serif;
-            color: var(--gold-bright);
-            margin-bottom: 8px;
-            font-size: 15px;
-        }
-    </style>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="theme-green-gold">
 
-    <div class="hub-container">
-        <div class="header">
-            <h1>❖ DOPPEL XP • STREAM SUITE ❖</h1>
-            <p>Das komplette Gentlemen-Toolkit für Chris & Max an jedem Setup</p>
-            <div class="team-pill">CHRIS & MAX • GEMEINSAMES SYSTEM</div>
+  <!-- TOP APP HEADER -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="channel-pill">
+        <span class="fleur-icon">⚜</span>
+        <div class="brand-titles">
+          <span class="brand-text">DOPPEL XP</span>
+          <span class="sub-text">STREAMPLAN STUDIO</span>
         </div>
-
-        <!-- 1. DART & COMMUNITY-MINISPIELE -->
-        <div class="section-category">🎯 Interaktive Spiele & Chat-Games</div>
-        <div class="cards-grid">
-            <!-- Darts Club -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🎯 Darts Club (IRL)</div>
-                    <div class="hub-card-desc">
-                        Full-HD Darts-Overlay mit transparenten Cam-Ausschnitten, Funken-Hintergrund, 501/301 Double Out & 180er Alert.
-                    </div>
-                </div>
-                <div>
-                    <a href="darts_overlay.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                    <a href="darts_controller.html" target="_blank" class="btn-link btn-secondary">📱 Handy-Controller</a>
-                </div>
-            </div>
-
-            <!-- Fasanenjagd -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🦆 Fasanenjagd</div>
-                    <div class="hub-card-desc">
-                        Adeliges Jagd-Spiel im Alert-Stil. Zuschauer schießen per <code>!schuss</code> auf Fasane und prüfen Beute per <code>!stash</code>.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_chat_game.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-
-            <!-- Uhren-Ziehspiel & Vitrine -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">⌚ Uhren-Ziehspiel & Tresor</div>
-                    <div class="hub-card-desc">
-                        3D-Edelvitrine für seltene Uhren der Zuschauer, gekoppelt mit dem Chat-Befehl <code>!uhr</code> und <code>!tresor</code>.
-                    </div>
-                </div>
-                <div>
-                    <a href="tresor_showcase.html" target="_blank" class="btn-link">OBS Browser-Quelle (Vitrine)</a>
-                    <a href="gentlemen_watches.html" target="_blank" class="btn-link btn-secondary">Uhren Alert-Overlay</a>
-                </div>
-            </div>
-
-            <!-- Salon Wordle -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🖋️ Salon-Worträtsel (Wordle)</div>
-                    <div class="hub-card-desc">
-                        Interaktives 5-Buchstaben-Worträtsel im Chat. Zuschauer raten Wörter im Gentlemen-Look.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_wordle.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- 2. STREAM-WIDGETS & COMMUNITY-ALERTS -->
-        <div class="section-category">👑 Chat, Alerts & Interaktion</div>
-        <div class="cards-grid">
-            <!-- Salon Chat & Event Monitor (Handy / Tablet) -->
-            <div class="hub-card" style="border-color: #e5c96a; box-shadow: 0 0 20px rgba(229, 201, 106, 0.25);">
-                <div>
-                    <div class="hub-card-title">📱 Salon Chat &amp; Event Monitor (Handy / Tablet)</div>
-                    <div class="hub-card-desc">
-                        Ganzseitige App fürs Handy &amp; Tablet: Live Twitch Chat mit <strong>7TV- &amp; BTTV-Emotes</strong>, <strong>Kanalpunkte-Einlösungen</strong>, <strong>WakeLock</strong> (Display bleibt an) und Live-Anzeige der <strong>letzten 3 Events</strong> (Follow, Sub, Bits, Raid).
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_chat_monitor.html" target="_blank" class="btn-link" style="background: linear-gradient(135deg, #e5c96a, #c8a84b); color: #060a07; font-weight: 800;">📱 Chat Monitor öffnen</a>
-                </div>
-            </div>
-
-            <!-- First Chat Widget -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🥇 First Chat Widget</div>
-                    <div class="hub-card-desc">
-                        Würdigt den allerersten Chatter des Streams mit einem exklusiven, goldenen Ehren-Badge im Salon.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_first_chat.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-
-            <!-- Gentlemen Chat Overlay -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">💬 Gentlemen Chatbox</div>
-                    <div class="hub-card-desc">
-                        Transparenter, edler In-Stream Chat mit Cinzel-Goldakzenten und sanfter Ausblendung.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_chat.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-
-            <!-- Hype Train Goldregen -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🚂 Hype Train Goldregen</div>
-                    <div class="hub-card-desc">
-                        Spektakulärer Goldmünzen- und Funkenregen bei Hype-Trains und Raids.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_hypetrain_rain.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-
-            <!-- Community-Ledger (Gästebuch) -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">📜 Salon-Ledger (Gästebuch)</div>
-                    <div class="hub-card-desc">
-                        Verzeichnet Subs, Raids und Donator wie handgeschriebene Einträge auf edlem Pergament.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_ledger.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-
-            <!-- Empfehlung des Hauses (Shoutout Player) -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🎬 Empfehlung des Hauses (Shoutout)</div>
-                    <div class="hub-card-desc">
-                        Reagiert auf <code>!so @Kanal</code> und nives Twitch <code>/shoutout</code>: Zeigt Streamer-Profil + spielt automatisch den besten Clip im goldenen Manor-Player ab!
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_shoutout.html?test=1" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-
-            <!-- Salon Musik-Widget -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🎵 Musik / Now Playing</div>
-                    <div class="hub-card-desc">
-                        Dezente Einblendung für den aktuellen Soundtrack / Lo-Fi / Jazz im edlen Schallplatten-Stil.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_music.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-
-            <!-- Kamera-Abstimmung (Cam Poll) -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🗳️ Kamera-Voting (Cam Poll)</div>
-                    <div class="hub-card-desc">
-                        Lässt den Chat interaktiv abstimmen, welche Kameraperspektive aktiv geschaltet werden soll.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_cam_poll.html" target="_blank" class="btn-link">OBS Browser-Quelle</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. VOLLBILD-SZENEN & OVERLAYS -->
-        <div class="section-category">🎬 Szenen, Banner & Stream-Planer</div>
-        <div class="cards-grid">
-            <!-- Starting Soon -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">⏳ Starting Soon Szene</div>
-                    <div class="hub-card-desc">
-                        Intro-Screen mit Countdown-Uhr, animiertem Kamin-Goldstaub und dezentem Chat-Einlauf.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_starting_soon.html" target="_blank" class="btn-link">OBS Szene (1080p)</a>
-                </div>
-            </div>
-
-            <!-- Pause / BRB -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">☕ Pause / BRB Szene</div>
-                    <div class="hub-card-desc">
-                        Pausenszene mit animierter Sanduhr, Goldfunken und dezenter Zigarrenclub-Atmosphäre.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_brb.html" target="_blank" class="btn-link">OBS Szene (1080p)</a>
-                </div>
-            </div>
-
-            <!-- Outro / End Screen -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🏰 Outro / End Screen</div>
-                    <div class="hub-card-desc">
-                        Würdevoller Abschluss-Screen mit Danksagung an die edlen Spender und Abonnenten.
-                    </div>
-                </div>
-                <div>
-                    <a href="gentlemen_end_screen.html" target="_blank" class="btn-link">OBS Szene (1080p)</a>
-                </div>
-            </div>
-
-            <!-- Wochenprogramm Generator -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">📅 Wochenprogramm-Editor</div>
-                    <div class="hub-card-desc">
-                        Interaktiver Kalender für Instagram, Discord und Twitter. 1-Klick HD-Bild Export.
-                    </div>
-                </div>
-                <div>
-                    <a href="schedule_generator.html" target="_blank" class="btn-link">Programmheft öffnen</a>
-                </div>
-            </div>
-
-            <!-- Discord Suite -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">💬 Discord Server Assets</div>
-                    <div class="hub-card-desc">
-                        Willkommens-Banner, Kategorie-Trenner und Rollen-Icons (Lord, Patron, Sommelier).
-                    </div>
-                </div>
-                <div>
-                    <a href="discord_assets/discord_assets_gallery.html" target="_blank" class="btn-link">Galerie öffnen</a>
-                </div>
-            </div>
-
-            <!-- Stream Deck Icons -->
-            <div class="hub-card">
-                <div>
-                    <div class="hub-card-title">🎛️ Stream Deck Regiepult</div>
-                    <div class="hub-card-desc">
-                        21 maßgeschneiderte Retina-Icons (288×288) für Szenen, Kameras, Timer & Games.
-                    </div>
-                </div>
-                <div>
-                    <a href="streamdeck_gallery.html" target="_blank" class="btn-link">Icon-Regiepult</a>
-                </div>
-            </div>
-        </div>
-
-        <div class="guide-box">
-            <h3>🤝 Perfekt für Chris & Max:</h3>
-            <p>
-                Alle diese Widgets laufen eigenständig im Browser und synchronisieren sich ohne externe Server. 
-                Sobald dieses Paket auf eurem GitHub Pages liegt, tragt ihr beide in OBS Studio einfach genau die gleichen Links ein – egal wo ihr euch befindet!
-            </p>
-        </div>
+      </div>
     </div>
 
+    <!-- CENTER STUDIO CONTROLS (FORMAT & THEME) -->
+    <div class="header-center-controls">
+      <!-- FORMAT SWITCHER (SEGMENTED PILL) -->
+      <div class="format-segmented-bar" id="formatSelector">
+        <button class="pill-btn active" data-format="story" title="Instagram Story &amp; TikTok (9:16)">
+          <i class="fa-solid fa-mobile-screen"></i> <span>Story (9:16)</span>
+        </button>
+        <button class="pill-btn" data-format="feed" title="Instagram Feed (4:5)">
+          <i class="fa-solid fa-square-envelope"></i> <span>Feed (4:5)</span>
+        </button>
+        <button class="pill-btn" data-format="banner" title="Twitter / X &amp; Discord (16:9)">
+          <i class="fa-solid fa-tv"></i> <span>Quer (16:9)</span>
+        </button>
+        <button class="pill-btn" data-format="square" title="Quadrat (1:1)">
+          <i class="fa-solid fa-square"></i> <span>Quadrat (1:1)</span>
+        </button>
+      </div>
+
+      <!-- SALON THEME PICKER (LUXURY DROPDOWN) -->
+      <div class="theme-dropdown" id="themeDropdownWrapper">
+        <button class="theme-dropdown-trigger" id="themeDropdownBtn" type="button" title="Salon-Stil wechseln">
+          <span class="theme-swatch-dot dot-green-gold" id="activeThemeDot"></span>
+          <span class="theme-current-name" id="activeThemeLabel">British Green &amp; Gold</span>
+          <i class="fa-solid fa-chevron-down theme-chevron"></i>
+        </button>
+        <div class="theme-dropdown-menu" id="themeDropdownMenu">
+          <div class="theme-pills" id="themeSelector">
+            <button class="theme-dropdown-item active" data-theme="theme-green-gold" title="Original Salon: British Racing Green &amp; Antikgold">
+              <span class="theme-swatch-dot dot-green-gold"></span>
+              <div class="theme-item-text">
+                <span class="item-title">British Green &amp; Gold</span>
+                <span class="item-sub">Klassischer Gentlemen's Salon</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-bordeaux-gold" title="Royal Bordeaux &amp; Gold: Herrensitz &amp; Wein">
+              <span class="theme-swatch-dot dot-bordeaux-gold"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Bordeaux &amp; Gold</span>
+                <span class="item-sub">Royal Vintage &amp; Wein</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-navy-silver" title="Midnight Navy &amp; Silber: Der Blaue Salon">
+              <span class="theme-swatch-dot dot-navy-silver"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Midnight Navy &amp; Silber</span>
+                <span class="item-sub">Der Blaue Salon</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-amber-lounge" title="Cognac &amp; Bernstein: Chesterfield Lounge">
+              <span class="theme-swatch-dot dot-amber-lounge"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Amber Lounge</span>
+                <span class="item-sub">Cognac &amp; Chesterfield</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-black-gold" title="Black Tie Gala: Mattschwarz &amp; Champagner">
+              <span class="theme-swatch-dot dot-black-gold"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Black Tie</span>
+                <span class="item-sub">Mattschwarz &amp; Champagner</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT ACTIONS (RIGHT) -->
+    <div class="header-actions">
+      <button type="button" class="sync-status-pill" id="syncCloudPill" title="Automatischer Live-Sync zwischen Mobile &amp; Desktop (Klick für Sofort-Abgleich)">
+        <span class="sync-dot"></span>
+        <span id="syncCloudLabel">Live-Sync</span>
+      </button>
+      <button class="btn btn-secondary btn-icon-compact" id="btnOpenTwitchModal" title="Twitch Helix &amp; IGDB Live-Suche einrichten">
+        <i class="fa-brands fa-twitch" style="color:#a855f7;"></i> <span>Twitch</span>
+        <span class="twitch-live-indicator" id="headerTwitchIndicator" title="Twitch Status"></span>
+      </button>
+      <button class="btn btn-secondary btn-icon-compact" id="btnCopyCaption" title="Formatierter Text für Discord, Twitter &amp; Instagram">
+        <i class="fa-solid fa-file-lines"></i> <span>Post-Text</span>
+      </button>
+      <button class="btn btn-secondary btn-icon-compact" id="btnCopyClipboard" title="Grafik in Zwischenablage kopieren (Strg + V in Discord)">
+        <i class="fa-regular fa-copy"></i> <span>Kopieren</span>
+      </button>
+      <button class="btn btn-gold-glow" id="btnDownloadImage" title="Als hochauflösendes Bild herunterladen">
+        <i class="fa-solid fa-download"></i> <span>Bild (PNG)</span>
+      </button>
+      <button class="btn btn-dark-gold" id="btnDownloadVideo" title="Als 15 Sekunden Video mit schwebendem Goldstaub &amp; weichen Einblendungen exportieren">
+        <i class="fa-solid fa-film"></i> <span>15s Video</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE VIEW NAVIGATION (Screens <= 900px) -->
+  <nav class="mobile-tab-nav" id="mobileTabNav">
+    <button class="mobile-tab-btn active" data-tab="editor" id="tabBtnEditor">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>Plan bearbeiten</span>
+    </button>
+    <button class="mobile-tab-btn" data-tab="preview" id="tabBtnPreview">
+      <i class="fa-solid fa-eye"></i>
+      <span>Live-Vorschau</span>
+    </button>
+  </nav>
+
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-layout">
+    
+    <!-- LEFT SIDEBAR: CONTROLS & DAY BUILDER -->
+    <aside class="sidebar-editor" id="sidebarEditor">
+      
+      <!-- SIDEBAR TABS (STREAMLINED EXECUTIVE UI) -->
+      <div class="sidebar-tab-bar" id="sidebarTabBar">
+        <button class="sidebar-tab-btn active" data-tab="tab-days" id="tabBtnDays">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Wochenplan</span>
+          <span class="tab-count-pill" id="dayCountBadge">7</span>
+        </button>
+        <button class="sidebar-tab-btn" data-tab="tab-meta" id="tabBtnMeta">
+          <i class="fa-solid fa-feather"></i>
+          <span>Salon &amp; Header</span>
+        </button>
+        <button class="sidebar-tab-btn" data-tab="tab-templates" id="tabBtnTemplates">
+          <i class="fa-solid fa-folder-bookmark"></i>
+          <span>Vorlagen</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: WOCHENPLAN (PRIMARY STREAMLINED STAGE) -->
+      <div class="sidebar-tab-pane active" id="tab-days">
+        
+        <!-- DAYS TOOLBAR & QUICK ADD -->
+        <div class="days-toolbar-card">
+          <div class="toolbar-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddDay" title="Standard-Tag hinzufügen">
+              <i class="fa-solid fa-plus"></i> <span>Tag hinzufügen</span>
+            </button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnToggleAllAccordion" title="Alle Tage einklappen / aufklappen">
+                <i class="fa-solid fa-layer-group"></i> <span id="toggleAllAccordionLabel">Alle zuklappen</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm btn-danger-ghost" id="btnClearAllDays" title="Alle Tage aus der Woche entfernen">
+                <i class="fa-solid fa-trash-can"></i> <span>Leeren</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="quick-preset-bar mt-2">
+            <span class="preset-label">Schnell-Slots:</span>
+            <div class="quick-preset-chips-scroll">
+              <button class="btn btn-xs btn-gold-pill" id="btnAddDartsDay" title="501 Darts Salon hinzufügen">🎯 Darts</button>
+              <button class="btn btn-xs btn-blue-pill" id="btnAddGamingDay" title="Salon Gaming Night hinzufügen">🎮 Gaming</button>
+              <button class="btn btn-xs btn-kitchen-pill" id="btnAddKitchenDay" title="The Estate Kitchen hinzufügen">🍴 Kitchen</button>
+              <button class="btn btn-xs btn-purple-pill" id="btnAddReactionDay" title="Reaction Salon hinzufügen">💬 Reaction</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAYS LIST CONTAINER (ACCORDIONS GENERATED BY APP.JS) -->
+        <div class="days-list-container mt-2" id="daysListContainer">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <!-- COMPACT SOCIAL ANNOUNCEMENT BUTTON -->
+        <div class="quick-social-footer mt-3">
+          <button class="btn btn-secondary w-full" id="btnOpenSocialModalSidebar">
+            <i class="fa-solid fa-file-lines"></i> <span>Social-Texte &amp; Discord generieren</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: SALON & HEADER METADATA -->
+      <div class="sidebar-tab-pane" id="tab-meta">
+        
+        <div class="editor-section">
+          <div class="section-title">
+            <i class="fa-solid fa-feather" style="color: var(--gold-accent);"></i>
+            <span>Salon &amp; Wochen-Titel</span>
+          </div>
+          
+          <div class="form-group mt-2">
+            <label>Kanal-Name</label>
+            <input type="text" id="inpStreamerName" value="DOPPEL XP" placeholder="DOPPEL XP">
+          </div>
+
+          <div class="form-group mt-2">
+            <label>Untertitel / Motto des Salons</label>
+            <input type="text" id="inpMotto" value="Wochenprogramm des Salons" placeholder="z. B. Wochenprogramm des Salons">
+          </div>
+
+          <div class="form-row mt-2">
+            <div class="form-group flex-1">
+              <label>Kalenderwoche (Badge)</label>
+              <input type="text" id="inpWeekTag" value="" placeholder="KW 48">
+            </div>
+            <div class="form-group flex-1">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <label style="margin:0;">Wochen-Montag</label>
+                <button type="button" class="btn btn-xs btn-secondary" id="btnUseCurrentWeek" title="Automatisch auf die laufende Woche (Mo–So) setzen">
+                  <i class="fa-solid fa-calendar-check"></i> Aktuelle Woche
+                </button>
+              </div>
+              <input type="date" id="inpStartDate">
+            </div>
+          </div>
+
+          <div class="form-group mt-2">
+            <label>Angezeigter Datumsbereich</label>
+            <input type="text" id="inpDateRange" value="">
+          </div>
+        </div>
+
+        <!-- SOCIAL MEDIA HANDLES (FOOTER) -->
+        <div class="editor-section mt-3">
+          <div class="section-title">
+            <i class="fa-solid fa-share-nodes" style="color: var(--gold-accent);"></i>
+            <span>Social Links &amp; Fußleiste</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label><i class="fa-brands fa-twitch"></i> Twitch</label>
+              <input type="text" id="inpTwitch" value="twitch.tv/d0ppelxp">
+            </div>
+            <div class="form-group">
+              <label><i class="fa-brands fa-youtube"></i> YouTube</label>
+              <input type="text" id="inpYoutube" value="DOPPEL XP">
+            </div>
+            <div class="form-group">
+              <label><i class="fa-brands fa-discord"></i> Discord</label>
+              <input type="text" id="inpDiscord" value="discord.gg/8aWnbTwJTM">
+            </div>
+            <div class="form-group">
+              <label><i class="fa-brands fa-instagram"></i> Instagram</label>
+              <input type="text" id="inpInsta" value="@d0ppelxp">
+            </div>
+          </div>
+        </div>
+
+        <!-- MINIMAL EDITORIAL STIL & STORY-STUDIO LOOK -->
+        <div class="editor-section mt-3">
+          <div class="section-title">
+            <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--gold-accent);"></i>
+            <span>Minimal-Stil &amp; Story-Optik</span>
+          </div>
+          <p class="section-desc">Gestalte den Wochenplan im klaren Editorial-Stil deines Instagram Story Studios.</p>
+
+          <div class="editorial-preset-grid mt-2" id="sidebarEditorialGrid">
+            <button type="button" class="editorial-chip-btn active" data-editorial="pure">01 &middot; Pure Editorial</button>
+            <button type="button" class="editorial-chip-btn" data-editorial="hairline">02 &middot; Hairline Frame</button>
+            <button type="button" class="editorial-chip-btn" data-editorial="cinema">03 &middot; Cinema Mood</button>
+            <button type="button" class="editorial-chip-btn" data-editorial="galerie">04 &middot; Galerie Matte</button>
+          </div>
+
+          <div class="form-row mt-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label>Schrift-Mix</label>
+              <select id="selEditorialFont">
+                <option value="playfair">Salon Editorial (Playfair)</option>
+                <option value="cinzel">Gazette Caps (Cinzel)</option>
+                <option value="garamond">Poesie (EB Garamond)</option>
+                <option value="montserrat">Clean Modern (Montserrat)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Farbakzent</label>
+              <select id="selEditorialAccent">
+                <option value="gold">Reinwei&szlig; + Champagner</option>
+                <option value="white">Nur Reinwei&szlig; (Ultra Clean)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2 mt-2">
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkShowCovers" checked>
+              <span>Spiel-Cover anzeigen</span>
+            </label>
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkVignette" checked>
+              <span>Tiefe / Vignette</span>
+            </label>
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkCornerOrnaments">
+              <span>Feine Au&szlig;enlinie (02)</span>
+            </label>
+          </div>
+
+          <div class="mt-3" style="padding-top:10px; border-top:1px solid rgba(200,168,75,0.18);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <label style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--gold-accent); margin:0;">Stimmungs-Foto (Stil 03 / Alle)</label>
+              <button type="button" class="btn btn-xs btn-outline" id="btnClearBackdrop">Ohne Foto</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <label class="btn btn-xs btn-secondary" style="cursor:pointer;">
+                <i class="fa-regular fa-image"></i> Foto w&auml;hlen
+                <input type="file" id="inpBackdropFile" accept="image/*" style="display:none;">
+              </label>
+              <button type="button" class="btn btn-xs btn-outline" id="btnUseHighlightBackdrop">
+                <i class="fa-solid fa-sparkles"></i> Highlight-Cover als Blur
+              </button>
+            </div>
+            <div class="form-group mt-2">
+              <label style="display:flex; justify-content:space-between;"><span>Abdunklung</span> <span id="lblBackdropScrim">74%</span></label>
+              <input type="range" id="rngBackdropScrim" min="35" max="92" value="74" style="width:100%; accent-color:var(--gold-accent);">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 3: VORLAGEN & SALON-PROFILE -->
+      <div class="sidebar-tab-pane" id="tab-templates">
+        
+        <div class="editor-section">
+          <div class="section-title">
+            <i class="fa-solid fa-folder-bookmark" style="color: var(--gold-accent);"></i>
+            <span>Gespeicherte Wochenpläne</span>
+          </div>
+          <p class="section-desc">
+            Wechsle mit einem Klick zwischen deinen Vorlagen (Darts, Gaming Night, Kitchen Special) oder sichere den aktuellen Plan als neues Profil.
+          </p>
+
+          <div class="form-group mt-2">
+            <label>Vorlage auswählen</label>
+            <div style="display:flex; gap:8px;">
+              <select class="form-select flex-1" id="selTemplates">
+                <!-- Populated dynamically by app.js -->
+              </select>
+              <button class="btn btn-outline btn-danger-ghost" id="btnDeleteTemplate" title="Ausgewählte Vorlage löschen" style="display:none; padding:0 12px;">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-row mt-2" style="display:flex; gap:8px;">
+            <button class="btn btn-primary flex-1" id="btnLoadTemplate">
+              <i class="fa-solid fa-folder-open"></i> <span>Vorlage anwenden</span>
+            </button>
+            <button class="btn btn-secondary flex-1" id="btnSaveAsTemplate">
+              <i class="fa-solid fa-floppy-disk"></i> <span>Als Vorlage sichern</span>
+            </button>
+          </div>
+
+          <!-- Inline Save New Template Box -->
+          <div id="inlineSaveTemplateBox" style="display:none; margin-top:10px; padding:12px; background:rgba(0,0,0,0.4); border:1px solid var(--gold-accent); border-radius:10px;">
+            <label style="font-size:12px; font-weight:700; color:#fff; display:block; margin-bottom:6px;">Name für die neue Vorlage:</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="inpNewTemplateName" placeholder="z. B. Darts-Turnier, Gaming-Woche..." style="flex:1; font-size:13px; padding:7px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.18); background:rgba(0,0,0,0.5); color:#fff;">
+              <button class="btn btn-primary btn-sm" id="btnConfirmSaveTemplate"><i class="fa-solid fa-check"></i> Speichern</button>
+              <button class="btn btn-outline btn-sm" id="btnCancelSaveTemplate">Abbrechen</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MOBILE QUICK PREVIEW JUMP BUTTON -->
+      <div class="mobile-only-jump-section">
+        <button class="btn btn-gold-glow w-full" id="btnMobileGoPreview">
+          <i class="fa-solid fa-eye"></i> <span>Zur Live-Vorschau wechseln</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT PREVIEW STAGE -->
+    <section class="stage-viewport">
+      
+      <!-- Viewport Meta Bar -->
+      <div class="viewport-info-bar">
+        <div class="info-left">
+          <button class="btn-xs btn-outline mobile-only-inline" id="btnMobileBackEditor"><i class="fa-solid fa-arrow-left"></i> Bearbeiten</button>
+          <span class="live-pill"><span class="dot"></span> SALON LIVE-VORSCHAU</span>
+          <span class="res-tag" id="previewResLabel">1080 × 1920 px (Instagram Story)</span>
+        </div>
+        <div class="info-right">
+          <div class="stage-editorial-bar" id="stageEditorialBar" title="Minimal-Stil umschalten">
+            <button type="button" class="stage-ed-btn active" data-editorial="pure">01 Pure</button>
+            <button type="button" class="stage-ed-btn" data-editorial="hairline">02 Frame</button>
+            <button type="button" class="stage-ed-btn" data-editorial="cinema">03 Cinema</button>
+            <button type="button" class="stage-ed-btn" data-editorial="galerie">04 Galerie</button>
+          </div>
+          <button class="btn-xs btn-outline" id="btnPlayPreview"><i class="fa-solid fa-play"></i> Animation</button>
+          <span class="tip"><i class="fa-solid fa-lightbulb"></i> Direktklick auf Texte bearbeitet live</span>
+        </div>
+      </div>
+
+      <!-- Canvas Center Container -->
+      <div class="canvas-scroll-wrapper">
+        
+        <!-- THE EXPORTABLE STREAMPLAN CARD (DOPPEL XP MINIMAL EDITORIAL) -->
+        <div class="salon-card format-story editorial-pure font-playfair accent-gold" id="salonCard">
+
+          <!-- Optional Blurred Backdrop Photo Layer -->
+          <div class="salon-backdrop-layer" id="cardBackdropLayer">
+            <img id="cardBackdropImg" alt="" style="display:none;">
+            <div class="salon-backdrop-scrim" id="cardBackdropScrim"></div>
+          </div>
+
+          <!-- Outer Perimeter Line (Style 02 Hairline Frame) -->
+          <div class="salon-outer-frame">
+            <div class="salon-inner-frame">
+              <span class="corner-flourish tl"></span>
+              <span class="corner-flourish tr"></span>
+              <span class="corner-flourish bl"></span>
+              <span class="corner-flourish br"></span>
+            </div>
+          </div>
+
+          <!-- Background Canvas for Floating Gold Dust Particles -->
+          <canvas class="salon-particles-canvas" id="previewParticlesCanvas"></canvas>
+          <div class="salon-vignette-overlay"></div>
+
+          <!-- CARD HEADER -->
+          <header class="salon-top-header" id="cardTopHeader">
+            <div class="salon-ornament-line">
+              <span class="fleur-de-lis">⚜</span>
+              <span class="salon-brand-name editable" id="cardStreamerName" contenteditable="true">DOPPEL XP</span>
+              <span class="fleur-de-lis">⚜</span>
+            </div>
+            
+            <h1 class="salon-main-title editable" id="cardMainTitle" contenteditable="true">
+              STREAMPLAN
+            </h1>
+
+            <div class="salon-motto-subtitle editable" id="cardMotto" contenteditable="true">
+              Wochenprogramm des Salons
+            </div>
+
+            <div class="salon-date-bar">
+              <span class="salon-kw-pill editable" id="cardWeekTag" contenteditable="true">KW 44</span>
+              <span class="salon-date-range editable" id="cardDateRange" contenteditable="true">26. OKTOBER – 01. NOVEMBER 2026</span>
+            </div>
+          </header>
+
+          <!-- DYNAMIC STREAM DAYS CONTAINER -->
+          <main class="salon-days-container" id="cardDaysContainer">
+            <!-- Rendered dynamically by app.js -->
+          </main>
+
+          <!-- CARD FOOTER (Socials & Channel info) -->
+          <footer class="salon-bottom-footer" id="cardFooter">
+            <div class="salon-divider-line">
+              <span class="divider-flourish">⚜</span>
+            </div>
+            <div class="salon-social-row">
+              <div class="social-item">
+                <i class="fa-brands fa-twitch"></i>
+                <span class="editable" id="cardTwitchHandle" contenteditable="true">TWITCH.TV/D0PPELXP</span>
+              </div>
+              <span class="dot-separator">•</span>
+              <div class="social-item">
+                <i class="fa-brands fa-youtube"></i>
+                <span class="editable" id="cardYoutubeHandle" contenteditable="true">DOPPEL XP</span>
+              </div>
+              <span class="dot-separator">•</span>
+              <div class="social-item">
+                <i class="fa-brands fa-discord"></i>
+                <span class="editable" id="cardDiscordHandle" contenteditable="true">DISCORD.GG/8AWNBTWJTM</span>
+              </div>
+            </div>
+          </footer>
+
+        </div>
+        <!-- /salonCard -->
+
+      </div>
+    </section>
+  </div>
+
+  <!-- GAME SUGGESTIONS POPUP -->
+  <div class="game-suggestions-popup" id="gameSuggestionsPopup" style="display:none;"></div>
+
+  <!-- VIDEO RENDERING MODAL -->
+  <div class="video-modal-overlay" id="videoModal">
+    <div class="video-modal-card">
+      <div class="modal-icon"><i class="fa-solid fa-film fa-spin-pulse"></i></div>
+      <h3 class="modal-title">15s MP4 Video des Salons wird erstellt</h3>
+      <p class="modal-desc" id="videoModalDesc">Rendere sanften Goldstaub &amp; Tages-Einblendungen...</p>
+      
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-fill" id="videoProgressBar" style="width: 0%;"></div>
+      </div>
+      <div class="progress-label" id="videoProgressLabel">0% (0 / 15s)</div>
+      
+      <button class="btn-sm btn-secondary mt-3" id="btnCancelVideo">Abbrechen</button>
+    </div>
+  </div>
+
+  <!-- DISCORD / X / INSTAGRAM SOCIAL TEXT MODAL -->
+  <div class="caption-modal-overlay" id="captionModal">
+    <div class="caption-modal-card social-modal-card">
+      <div class="caption-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-icon-badge"><i class="fa-solid fa-bullhorn"></i></div>
+          <div>
+            <h3 style="font-size:17px; font-weight:800; color:#fff; margin:0;">Social-Texte &amp; Salon-Ankündigungen</h3>
+            <p style="font-size:12px; color:rgba(255,255,255,0.7); margin:2px 0 0 0;">Fertig formatiert mit Emojis, Daten &amp; Links zum Direktkopieren</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-outline" id="btnCloseCaptionModal" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- PLATFORM TABS -->
+      <div class="social-tabs-nav mt-3">
+        <button class="social-tab-btn active" id="tabBtnDiscord" data-platform="discord">
+          <i class="fa-brands fa-discord"></i> <span>Discord Markdown</span>
+        </button>
+        <button class="social-tab-btn" id="tabBtnTwitter" data-platform="twitter">
+          <i class="fa-brands fa-x-twitter"></i> <span>X / Twitter</span>
+        </button>
+        <button class="social-tab-btn" id="tabBtnInstagram" data-platform="instagram">
+          <i class="fa-brands fa-instagram"></i> <span>Instagram / Threads</span>
+        </button>
+      </div>
+
+      <!-- PLATFORM OPTIONS TOOLBAR -->
+      <div class="social-options-toolbar mt-2" id="socialOptionsToolbar">
+        
+        <!-- DISCORD OPTIONS -->
+        <div class="platform-options-group" id="optsDiscord" style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label style="font-size:12px; font-weight:600; color:#cbd5e1;">Rolle:</label>
+            <select id="selDiscordPing" style="font-size:12px; padding:4px 8px; border-radius:6px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); color:#fff; cursor:pointer;">
+              <option value="pings" selected>@XP-Pings</option>
+              <option value="everyone">@everyone</option>
+              <option value="here">@here</option>
+              <option value="none">Kein Ping</option>
+            </select>
+          </div>
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkDiscordLink" checked> <span>Twitch-Link</span>
+          </label>
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkDiscordOffDays" checked> <span>Ruhetage</span>
+          </label>
+        </div>
+
+        <!-- TWITTER OPTIONS -->
+        <div class="platform-options-group" id="optsTwitter" style="display:none; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; width:100%;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkTwitterHashtags" checked> <span>Hashtags</span>
+            </label>
+            <span class="char-counter-pill" id="twitterCharCounter">0 / 280 Zeichen</span>
+          </div>
+          <a id="btnShareOnTwitter" class="btn btn-primary btn-xs" target="_blank" rel="noopener" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fa-brands fa-x-twitter"></i> <span>Direkt auf X posten</span>
+          </a>
+        </div>
+
+        <!-- INSTAGRAM OPTIONS -->
+        <div class="platform-options-group" id="optsInstagram" style="display:none; flex-wrap:wrap; align-items:center; gap:12px;">
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkInstaCta" checked> <span>Salon-Frage / Call-to-Action</span>
+          </label>
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkInstaHashtags" checked> <span>Hashtag-Cloud</span>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- TEXT OUTPUT AREA -->
+      <div class="textarea-wrapper mt-2">
+        <textarea id="captionTextarea" rows="11" class="caption-textarea" placeholder="Text wird generiert..." spellcheck="false"></textarea>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="caption-footer mt-3" style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-secondary btn-sm" id="btnRegenerateCaption">
+          <i class="fa-solid fa-rotate"></i> <span>Neu generieren</span>
+        </button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" id="btnDismissSocialModal">Schließen</button>
+          <button class="btn btn-gold-glow btn-sm" id="btnCopyCaptionFromModal">
+            <i class="fa-solid fa-copy"></i> <span>In Zwischenablage kopieren</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWITCH HELIX & IGDB CONFIG MODAL -->
+  <div class="caption-modal-overlay" id="twitchConfigModal">
+    <div class="caption-modal-card twitch-modal-card">
+      <div class="caption-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-icon-badge" style="background:rgba(145,70,255,0.2); color:#a855f7; border-color:#a855f7;"><i class="fa-brands fa-twitch"></i></div>
+          <div>
+            <h3 style="font-size:17px; font-weight:800; color:#fff; margin:0;">Twitch Helix &amp; IGDB Live-Suche</h3>
+            <p style="font-size:12px; color:rgba(255,255,255,0.7); margin:2px 0 0 0;">Greife auf die gesamte offizielle Twitch-Datenbank zu und hole dir jedes Cover in High-Res.</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-outline" id="btnCloseTwitchModal" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- STATUS BANNER -->
+      <div class="twitch-status-box mt-3" id="twitchStatusBox">
+        <span class="twitch-status-dot" id="twitchStatusDot"></span>
+        <span class="twitch-status-text" id="twitchStatusText">Prüfe Verbindungsstatus...</span>
+      </div>
+
+      <!-- INSTRUCTIONS ACCORDION -->
+      <div class="twitch-guide-box mt-3">
+        <div style="font-weight:700; color:var(--gold-accent); font-size:12px; margin-bottom:6px;"><i class="fa-solid fa-circle-info"></i> In 2 Minuten eingerichtet (völlig kostenlos):</div>
+        <ol style="margin:0; padding-left:18px; font-size:11.5px; color:#cbd5e1; line-height:1.6;">
+          <li>Öffne die <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener" style="color:var(--gold-bright); text-decoration:underline;">Twitch Developer Console</a> und melde dich an.</li>
+          <li>Klicke auf <strong>„Anwendung registrieren“</strong> (Name: z. B. <code>DoppelXP-Planer</code>, OAuth-Umleitungs-URL: <code>http://localhost</code>).</li>
+          <li>Kopiere die angezeigte <strong>Client-ID</strong> und trage sie unten ein (bereits für dich hinterlegt!).</li>
+          <li>Klicke direkt über dem 2. Feld auf den Button <strong>„Token per 1-Klick anfordern“</strong>, bei Twitch auf <strong>„Autorisieren“</strong> und füge die Browser-Adresse unten ein.</li>
+        </ol>
+      </div>
+
+      <!-- CREDENTIALS INPUT FORM -->
+      <div class="form-group mt-3">
+        <label style="font-size:12px; font-weight:700;"><i class="fa-solid fa-key"></i> Twitch Client-ID</label>
+        <input type="text" id="inpTwitchClientId" value="1t17p4t715fhm7x11n183zdc7q8dz7" placeholder="z. B. gp762nvuoqcoxypju6c569th9wz7q5..." autocomplete="off" spellcheck="false" style="font-family:monospace; font-size:12px;">
+      </div>
+
+      <div class="form-group mt-2">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label style="font-size:12px; font-weight:700; margin:0;"><i class="fa-solid fa-shield-halved"></i> OAuth Access Token</label>
+          <button type="button" class="btn btn-xs btn-twitch-search-inline" id="btnGetTwitchTokenNow" title="Öffnet Twitch mit deiner Client-ID für das Token">
+            <i class="fa-brands fa-twitch"></i> Token per 1-Klick anfordern
+          </button>
+        </div>
+        <input type="text" id="inpTwitchToken" placeholder="Token (oder ganze Browser-URL) hier einfügen..." autocomplete="off" spellcheck="false" style="font-family:monospace; font-size:12px;">
+        <span style="font-size:10.5px; color:#94a3b8; display:block; margin-top:4px;">Tipp: Du kannst auch einfach die komplette Browser-Adresse einfügen – der Token wird automatisch erkannt!</span>
+      </div>
+
+      <!-- FOOTER ACTIONS -->
+      <div class="caption-footer mt-3" style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-outline btn-sm btn-danger-ghost" id="btnDisconnectTwitch">
+          <i class="fa-solid fa-trash-can"></i> <span>Trennen</span>
+        </button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="btnTestTwitch">
+            <i class="fa-solid fa-satellite-dish"></i> <span>Verbindung testen</span>
+          </button>
+          <button class="btn btn-gold-glow btn-sm" id="btnSaveTwitch">
+            <i class="fa-solid fa-floppy-disk"></i> <span>Speichern</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME & COVER BROWSER MODAL (TWITCH HELIX + OFFLINE KATALOG) -->
+  <div class="caption-modal-overlay" id="gameSearchModal">
+    <div class="caption-modal-card game-search-modal-card">
+      <div class="caption-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-icon-badge" style="background:rgba(212,175,55,0.15); color:var(--gold-accent); border-color:var(--gold-accent);"><i class="fa-solid fa-gamepad"></i></div>
+          <div>
+            <h3 style="font-size:17px; font-weight:800; color:#fff; margin:0;" id="gameSearchModalHeading">Cover-Auswahl &amp; Twitch Live-Suche</h3>
+            <p style="font-size:12px; color:rgba(255,255,255,0.7); margin:2px 0 0 0;" id="gameSearchModalSub">Wähle ein offizielles Cover für den ausgewählten Tag</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-outline" id="btnCloseGameSearchModal" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- SEARCH BAR -->
+      <div class="game-search-bar mt-3">
+        <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+        <input type="text" id="inpModalGameSearch" class="game-modal-search-input" placeholder="Spiel suchen (z. B. ARC Raiders, Red Dead, GTA, Darts, Valorant...)" autocomplete="off">
+        <button class="btn-xs btn-outline" id="btnClearModalGameSearch" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- FILTER TABS -->
+      <div class="game-filter-pills mt-2">
+        <button class="filter-pill active" data-filter="all">Alle</button>
+        <button class="filter-pill" data-filter="salon">⚜️ Salon Spezial</button>
+        <button class="filter-pill" data-filter="twitch"><i class="fa-brands fa-twitch"></i> Twitch Live</button>
+        <button class="filter-pill" data-filter="top">Beliebte Games</button>
+      </div>
+
+      <!-- RESULTS GRID -->
+      <div class="game-results-grid mt-3" id="gameResultsGrid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="caption-footer mt-3" style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11.5px; color:#cbd5e1;" id="gameResultsCount">Lade Spiele...</span>
+        <button class="btn btn-outline btn-sm" id="btnDismissGameSearchModal">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM ACTION BAR (Screens <= 900px) -->
+  <div class="mobile-bottom-bar" id="mobileBottomBar" role="toolbar" aria-label="Schnell-Export">
+    <button class="mobile-action-btn" id="mBtnCaption" type="button" title="Post-Text für Discord, Twitter &amp; Instagram">
+      <i class="fa-solid fa-file-lines"></i>
+      <span>Text</span>
+    </button>
+    <button class="mobile-action-btn" id="mBtnCopy" type="button" title="Grafik kopieren oder teilen">
+      <i class="fa-regular fa-copy"></i>
+      <span>Kopieren</span>
+    </button>
+    <button class="mobile-action-btn mobile-action-primary" id="mBtnDownloadImg" type="button" title="Als hochauflösendes PNG speichern">
+      <i class="fa-solid fa-download"></i>
+      <span>PNG</span>
+    </button>
+    <button class="mobile-action-btn mobile-action-video" id="mBtnDownloadVid" type="button" title="15 Sekunden Goldstaub-Video exportieren">
+      <i class="fa-solid fa-film"></i>
+      <span>15s MP4</span>
+    </button>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-wrapper" id="toastWrapper"></div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

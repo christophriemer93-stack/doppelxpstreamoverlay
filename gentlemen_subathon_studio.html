@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOPPEL XP · Subathon StreamElements Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=IM+Fell+English:ital@0;1&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="streamelements_subathon/2_CSS.css" />
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(28, 56, 31, 0.38) 0%, rgba(7, 11, 8, 0.98) 75%),
+        #060907 !important;
+      overflow-y: auto;
+      font-family: 'Montserrat', sans-serif;
+      color: #f5eedc;
+    }
+
+    .studio-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .studio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 20px;
+      background: linear-gradient(160deg, rgba(16, 30, 18, 0.96), rgba(9, 15, 10, 0.98));
+      border: 1px solid rgba(200, 168, 75, 0.5);
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .studio-head h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: #ecd178;
+    }
+
+    .studio-head p {
+      font-size: 12px;
+      color: #a6b4a0;
+      margin-top: 3px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .s-btn {
+      cursor: pointer;
+      border: 1px solid rgba(200, 168, 75, 0.45);
+      background: rgba(20, 35, 22, 0.92);
+      color: #f5eedc;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 4px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .s-btn:hover {
+      background: rgba(36, 62, 39, 0.98);
+      border-color: #ecd178;
+    }
+
+    .s-btn:active { transform: translateY(1px); }
+
+    .s-btn.primary {
+      background: linear-gradient(135deg, #b89134, #e5c96a);
+      color: #0b140c;
+      border-color: #f5e3a4;
+    }
+
+    .s-btn.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .s-btn.warn {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+
+    .studio-stage {
+      min-height: 280px;
+      padding: 28px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 12px,
+          transparent 12px,
+          transparent 24px
+        ),
+        rgba(8, 13, 9, 0.85);
+      border: 1px dashed rgba(200, 168, 75, 0.35);
+      border-radius: 8px;
+      overflow: auto;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: rgba(13, 22, 15, 0.94);
+      border: 1px solid rgba(200, 168, 75, 0.32);
+      border-radius: 6px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 1.6px;
+      color: #ecd178;
+      border-bottom: 1px solid rgba(200, 168, 75, 0.22);
+      padding-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #b5c3af;
+    }
+
+    .field input, .field select {
+      background: #081009;
+      border: 1px solid rgba(200, 168, 75, 0.35);
+      color: #f5eedc;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12.5px;
+      padding: 7px 9px;
+      border-radius: 4px;
+    }
+
+    .cmd-list {
+      font-size: 12px;
+      color: #c5d1c0;
+      line-height: 1.65;
+    }
+    .cmd-list code {
+      background: rgba(200, 168, 75, 0.14);
+      border: 1px solid rgba(200, 168, 75, 0.28);
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: #ecd178;
+      font-size: 11.5px;
+    }
+
+    /* Export Modal */
+    .export-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 4, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .export-modal.open { display: flex; }
+
+    .export-card {
+      width: 680px;
+      max-width: 100%;
+      background: linear-gradient(165deg, #122014, #090e0a);
+      border: 1.5px solid #c8a84b;
+      border-radius: 8px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .export-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .export-head h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      color: #ecd178;
+    }
+
+    .copy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .copy-box {
+      background: rgba(8, 13, 9, 0.85);
+      border: 1px solid rgba(200, 168, 75, 0.28);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .copy-box b { font-size: 13px; color: #f5eedc; }
+    .copy-box small { font-size: 11px; color: #9eb09c; }
+
+    .obs-steps {
+      font-size: 12px;
+      line-height: 1.6;
+      color: #cdd8c9;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 12px 14px;
+      border-radius: 6px;
+      border-left: 3px solid #c8a84b;
+    }
+    .obs-steps ol { padding-left: 18px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <div class="studio-head">
+      <div>
+        <h1>DOPPEL XP &middot; SUBATHON STREAMELEMENTS STUDIO</h1>
+        <p>Live testen, Einstellungen kalibrieren und per 1-Klick in dein StreamElements Custom Widget kopieren.</p>
+      </div>
+      <div class="btn-row">
+        <button class="s-btn primary" onclick="openExportModal()">StreamElements Export</button>
+      </div>
+    </div>
+
+    <div class="studio-stage">
+      <div id="dxp-subathon" class="dxp-subathon layout-card theme-club" data-state="running">
+        <div class="sub-toast" id="subToast" aria-hidden="true">
+          <span class="toast-delta" id="toastDelta">+120s</span>
+          <span class="toast-sep">&bull;</span>
+          <span class="toast-who" id="toastWho">Lord_Pearson</span>
+          <span class="toast-tag" id="toastTag">Tier 1</span>
+        </div>
+
+        <div class="sub-card">
+          <div class="sub-crest-badge" aria-hidden="true">
+            <span class="crest-diamond"></span>
+          </div>
+
+          <div class="sub-header">
+            <span class="sub-kicker" id="subTitleEl">SUBATHON &middot; HERRENZIMMER</span>
+            <span class="sub-status-pill" id="subStatusPill">L&Auml;UFT</span>
+          </div>
+
+          <div class="sub-timer-wrap">
+            <div class="sub-timer" id="subTimerEl">02:00:00</div>
+            <div class="sub-rates-hint" id="subRatesHint"></div>
+          </div>
+
+          <div class="sub-cap-wrap" id="subCapWrap">
+            <div class="sub-cap-meta">
+              <span id="subCapLabel">CAP-FORTSCHRITT</span>
+              <span id="subCapText">02:00:00 / 12:00:00</span>
+            </div>
+            <div class="sub-cap-track">
+              <div class="sub-cap-fill" id="subCapFill"></div>
+            </div>
+          </div>
+
+          <div class="sub-stats-row" id="subStatsRow">
+            <div class="sub-stat">
+              <span class="stat-label">SUBS</span>
+              <span class="stat-val" id="statSubs">0</span>
+            </div>
+            <div class="sub-stat-div"></div>
+            <div class="sub-stat">
+              <span class="stat-label">VERL&Auml;NGERT</span>
+              <span class="stat-val" id="statAdded">+0m</span>
+            </div>
+            <div class="sub-stat-div"></div>
+            <div class="sub-stat">
+              <span class="stat-label">LETZTER G&Ouml;NNER</span>
+              <span class="stat-val stat-donor" id="statLastDonor">&mdash;</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="studio-grid">
+      <div class="panel">
+        <h2>1. Aussehen &amp; Regeln</h2>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Überschrift</label>
+            <input type="text" id="cfgTitle" value="SUBATHON · HERRENZIMMER" oninput="syncCfg()" />
+          </div>
+          <div class="field full">
+            <label>Hinweistext unter der Uhr</label>
+            <input type="text" id="cfgHint" value="Sub +2m · Gift +2m · 100 Bits +1m · 1€ +1m" oninput="syncCfg()" />
+          </div>
+          <div class="field">
+            <label>Layout</label>
+            <select id="cfgLayout" onchange="syncCfg()">
+              <option value="card">Kompakte Tafel</option>
+              <option value="banner">Breites Banner</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Farbthema</label>
+            <select id="cfgTheme" onchange="syncCfg()">
+              <option value="club">Herrenzimmer Smaragd</option>
+              <option value="crimson">Samt-Bordeaux</option>
+              <option value="obsidian">Basalt-Anthrazit</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Startzeit (Minuten)</label>
+            <input type="number" id="cfgStartMin" value="120" min="1" max="2880" onchange="syncCfg()" />
+          </div>
+          <div class="field">
+            <label>Max-Cap (Stunden, 0 = aus)</label>
+            <input type="number" id="cfgCapHours" value="12" min="0" max="168" step="0.5" onchange="syncCfg()" />
+          </div>
+          <div class="field">
+            <label>Cap-Modus</label>
+            <select id="cfgCapMode" onchange="syncCfg()">
+              <option value="total">Gesamt-Subathon-Cap</option>
+              <option value="remaining">Restzeit-Cap</option>
+              <option value="none">Kein Cap</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tier 1 Sub (Sekunden)</label>
+            <input type="number" id="cfgT1" value="120" min="0" step="10" onchange="syncCfg()" />
+          </div>
+          <div class="field">
+            <label>Gift Sub (Sekunden)</label>
+            <input type="number" id="cfgGift" value="120" min="0" step="10" onchange="syncCfg()" />
+          </div>
+          <div class="field">
+            <label>Follow (Sekunden, 0 = aus)</label>
+            <input type="number" id="cfgFollow" value="30" min="0" step="5" onchange="syncCfg()" />
+          </div>
+          <div class="field">
+            <label>100 Bits (Sekunden)</label>
+            <input type="number" id="cfgBits" value="60" min="0" step="10" onchange="syncCfg()" />
+          </div>
+          <div class="field">
+            <label>1€ Tip (Sekunden)</label>
+            <input type="number" id="cfgEuro" value="60" min="0" step="10" onchange="syncCfg()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Live-Simulator &amp; Chat-Befehle</h2>
+        <div class="btn-row">
+          <button class="s-btn" onclick="simSub('1000', false)">+ Sub T1</button>
+          <button class="s-btn" onclick="simSub('2000', false)">+ Sub T2</button>
+          <button class="s-btn" onclick="simSub('3000', false)">+ Sub T3</button>
+          <button class="s-btn" onclick="simGiftBomb(5)">+ 5x Gift-Bomb</button>
+          <button class="s-btn" onclick="simFollow()">+ Follow</button>
+          <button class="s-btn" onclick="simCheer(500)">+ 500 Bits</button>
+          <button class="s-btn" onclick="simTip(10)">+ 10&euro; Tip</button>
+          <button class="s-btn" onclick="simRaid(42)">+ Raid (42)</button>
+        </div>
+        <div class="btn-row">
+          <button class="s-btn warn" id="btnPauseToggle" onclick="togglePause()">Pause</button>
+          <button class="s-btn" onclick="window.dxpSubathonApi.addTime(300, 'Regie', '+5m', {manual:true})">+5 Min</button>
+          <button class="s-btn" onclick="window.dxpSubathonApi.addTime(-300, 'Regie', '-5m', {manual:true, skipStats:true})">-5 Min</button>
+          <button class="s-btn" onclick="window.dxpSubathonApi.setExactSeconds(480)">Endphase (8m)</button>
+          <button class="s-btn" onclick="window.dxpSubathonApi.resetTimer(false)">Reset auf Startzeit</button>
+        </div>
+        <div class="cmd-list">
+          <strong>Mod- &amp; Broadcaster-Befehle im Twitch-Chat:</strong><br />
+          <code>!subathon pause</code> / <code>!subathon resume</code> &ndash; Timer anhalten / fortsetzen<br />
+          <code>!subathon +10m</code> / <code>!subathon -5m</code> / <code>!subathon +90s</code> &ndash; Zeit anpassen<br />
+          <code>!subathon set 03:30:00</code> &ndash; Restzeit exakt setzen<br />
+          <code>!subathon reset</code> &ndash; Auf Startzeit zur&uuml;cksetzen
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="export-modal" id="exportModal">
+    <div class="export-card">
+      <div class="export-head">
+        <h2>StreamElements Custom Widget Export</h2>
+        <button class="s-btn" onclick="closeExportModal()">Schließen</button>
+      </div>
+      <div class="copy-grid">
+        <div class="copy-box">
+          <b>1. HTML Tab</b>
+          <small>In StreamElements unter „HTML“ einfügen</small>
+          <button class="s-btn" id="btnCopyHtml" onclick="copyPart('html', 'btnCopyHtml')">HTML kopieren</button>
+        </div>
+        <div class="copy-box">
+          <b>2. CSS Tab</b>
+          <small>Komplettes Herrenzimmer-Styling</small>
+          <button class="s-btn" id="btnCopyCss" onclick="copyPart('css', 'btnCopyCss')">CSS kopieren</button>
+        </div>
+        <div class="copy-box">
+          <b>3. JS Tab</b>
+          <small>Persistenter SE_API.store Timer + Events + Chat</small>
+          <button class="s-btn" id="btnCopyJs" onclick="copyPart('js', 'btnCopyJs')">JS kopieren</button>
+        </div>
+        <div class="copy-box">
+          <b>4. Fields Tab (mit deinen Werten!)</b>
+          <small>Alle Zeiten, Themen &amp; Buttons für den SE-Editor</small>
+          <button class="s-btn primary" id="btnCopyFields" onclick="copyPart('fields', 'btnCopyFields')">Fields JSON kopieren</button>
+        </div>
+      </div>
+      <div class="obs-steps">
+        <strong>Einrichtung in StreamElements (30 Sekunden):</strong>
+        <ol>
+          <li>Neues Overlay oder bestehende Szene öffnen → <strong>Static / Custom → Custom Widget</strong> hinzufügen.</li>
+          <li>Auf <strong>Open Editor</strong> klicken und alle 4 Tabs (<strong>HTML, CSS, JS, Fields</strong>) komplett ersetzen.</li>
+          <li>Speichern — ab dann kannst du alle Zeiten, das Layout und Reset-Buttons direkt bequem in der SE-Seitenleiste ändern.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>window.__DXP_SUBATHON_STUDIO__ = true;</script>
+  <script src="streamelements_subathon/3_JS.js"></script>
+  <script src="streamelements_subathon/bundle_export.js"></script>
+  <script>
+    function getStudioCfg() {
+      return {
+        titleText: document.getElementById('cfgTitle').value,
+        ratesHintText: document.getElementById('cfgHint').value,
+        layoutMode: document.getElementById('cfgLayout').value,
+        themeMode: document.getElementById('cfgTheme').value,
+        startMinutes: Number(document.getElementById('cfgStartMin').value),
+        maxCapHours: Number(document.getElementById('cfgCapHours').value),
+        capMode: document.getElementById('cfgCapMode').value,
+        secPerSubT1: Number(document.getElementById('cfgT1').value),
+        secPerGiftSub: Number(document.getElementById('cfgGift').value),
+        secPerFollow: Number(document.getElementById('cfgFollow').value),
+        secPer100Bits: Number(document.getElementById('cfgBits').value),
+        secPerEuro: Number(document.getElementById('cfgEuro').value)
+      };
+    }
+
+    function syncCfg() {
+      window.dxpSubathonApi.applyConfig(getStudioCfg());
+    }
+
+    function togglePause() {
+      const st = window.dxpSubathonApi.getState();
+      const next = !st.paused;
+      window.dxpSubathonApi.setPaused(next);
+      document.getElementById('btnPauseToggle').textContent = next ? 'Weiterlaufen' : 'Pause';
+    }
+
+    function simSub(tier, gifted) {
+      window.dxpSubathonApi.simulateEvent('subscriber-latest', {
+        name: 'SirVexx_92',
+        tier,
+        gifted
+      });
+    }
+
+    function simGiftBomb(amount) {
+      window.dxpSubathonApi.simulateEvent('subscriber-latest', {
+        sender: 'Graf_Wilhelm',
+        bulkGifted: true,
+        isCommunityGift: true,
+        amount
+      });
+    }
+
+    function simFollow() {
+      window.dxpSubathonApi.simulateEvent('follower-latest', { name: 'LadyGenevieve' });
+    }
+
+    function simCheer(amount) {
+      window.dxpSubathonApi.simulateEvent('cheer-latest', { name: 'BaronBits', amount });
+    }
+
+    function simTip(amount) {
+      window.dxpSubathonApi.simulateEvent('tip-latest', { name: 'Lord_Pearson', amount });
+    }
+
+    function simRaid(amount) {
+      window.dxpSubathonApi.simulateEvent('raid-latest', { name: 'Duke_Stream', amount });
+    }
+
+    function openExportModal() {
+      document.getElementById('exportModal').classList.add('open');
+    }
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.remove('open');
+    }
+
+    function copyPart(part, btnId) {
+      const bundle = window.__DXP_SUBATHON_BUNDLE__;
+      if (!bundle || !bundle[part]) return;
+      let content = bundle[part];
+      if (part === 'fields') {
+        try {
+          const parsed = JSON.parse(content);
+          const cfg = getStudioCfg();
+          Object.entries(cfg).forEach(([k, v]) => {
+            if (parsed[k]) parsed[k].value = v;
+          });
+          content = JSON.stringify(parsed, null, 2);
+        } catch (_e) {}
+      }
+      navigator.clipboard.writeText(content).then(() => {
+        const btn = document.getElementById(btnId);
+        const orig = btn.textContent;
+        btn.textContent = 'Kopiert!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.dispatchEvent(new CustomEvent('onWidgetLoad', {
+        detail: { fieldData: getStudioCfg() }
+      }));
+    });
+  </script>
+</body>
+</html>

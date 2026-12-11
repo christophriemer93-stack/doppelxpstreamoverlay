@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOPPEL XP · PoE2 Death Counter (Studio &amp; OBS)</title>
+  <script>
+    (function () {
+      var qs = new URLSearchParams(window.location.search);
+      var forceSetup = qs.get('setup') === '1';
+      var isObs = !forceSetup && (qs.get('obs') === '1' || Boolean(window.obsstudio));
+      window.__DXP_POE2_DC_STUDIO__ = !isObs;
+      if (isObs) {
+        document.documentElement.classList.add('obs-mode');
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=IM+Fell+English:ital@0;1&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="streamelements_poe2_death_counter/2_CSS.css" />
+  <style>
+    html:not(.obs-mode),
+    html:not(.obs-mode) body {
+      width: 100%;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(28, 56, 31, 0.36) 0%, rgba(7, 11, 8, 0.98) 74%),
+        #060907 !important;
+      overflow-y: auto;
+      font-family: 'Montserrat', sans-serif;
+      color: #f5eedc;
+    }
+
+    html.obs-mode,
+    html.obs-mode body {
+      width: 100%;
+      height: 100%;
+      background: transparent !important;
+      overflow: hidden !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    html.obs-mode .studio-only {
+      display: none !important;
+    }
+
+    html.obs-mode .studio-shell {
+      max-width: none;
+      margin: 0;
+      padding: 16px;
+      display: block;
+    }
+
+    html.obs-mode .dc-stage {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      min-height: 0 !important;
+      display: block !important;
+    }
+
+    .studio-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .studio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 20px;
+      background: linear-gradient(160deg, rgba(16, 30, 18, 0.96), rgba(9, 15, 10, 0.98));
+      border: 1px solid rgba(200, 168, 75, 0.5);
+      border-radius: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .studio-head h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: #ecd178;
+    }
+
+    .studio-head p {
+      font-size: 12px;
+      color: #a6b4a0;
+      margin-top: 3px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .s-btn {
+      cursor: pointer;
+      border: 1px solid rgba(200, 168, 75, 0.45);
+      background: rgba(20, 35, 22, 0.92);
+      color: #f5eedc;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 13px;
+      border-radius: 4px;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .s-btn:hover {
+      background: rgba(36, 62, 39, 0.98);
+      border-color: #ecd178;
+    }
+
+    .s-btn:active { transform: translateY(1px); }
+
+    .s-btn.primary {
+      background: linear-gradient(135deg, #b89134, #e5c96a);
+      color: #0b140c;
+      border-color: #f5e3a4;
+    }
+
+    .s-btn.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .s-btn.danger {
+      border-color: rgba(210, 74, 74, 0.55);
+      background: rgba(66, 20, 20, 0.85);
+      color: #ffdad6;
+    }
+
+    .s-btn.danger:hover {
+      border-color: #ef6e6e;
+      background: rgba(94, 28, 28, 0.95);
+    }
+
+    .dc-stage {
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 34px 22px 26px;
+      border-radius: 8px;
+      border: 1px dashed rgba(200, 168, 75, 0.35);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.014) 0,
+          rgba(255, 255, 255, 0.014) 14px,
+          transparent 14px,
+          transparent 28px
+        ),
+        rgba(8, 13, 9, 0.82);
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .panel {
+      background: linear-gradient(160deg, rgba(16, 29, 17, 0.94), rgba(9, 15, 10, 0.97));
+      border: 1px solid rgba(200, 168, 75, 0.35);
+      border-radius: 6px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ecd178;
+      border-bottom: 1px solid rgba(200, 168, 75, 0.25);
+      padding-bottom: 7px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-row label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      color: #b7c6b1;
+      text-transform: uppercase;
+    }
+
+    .field-row input,
+    .field-row select {
+      background: rgba(7, 13, 8, 0.92);
+      border: 1px solid rgba(200, 168, 75, 0.32);
+      color: #f5eedc;
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      width: 100%;
+    }
+
+    .field-row input:focus,
+    .field-row select:focus {
+      outline: none;
+      border-color: #ecd178;
+    }
+
+    .url-box {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .url-box input {
+      flex: 1;
+      background: rgba(5, 10, 6, 0.96);
+      border: 1px solid rgba(200, 168, 75, 0.3);
+      color: #d9dfc8;
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 11px;
+      font-family: Consolas, monospace;
+    }
+
+    .hint-box {
+      font-size: 12px;
+      line-height: 1.55;
+      color: #c7d1be;
+      background: rgba(13, 24, 15, 0.75);
+      border-left: 2px solid #c8a84b;
+      padding: 8px 11px;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .hint-box code {
+      color: #ecd178;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+
+    .status-line {
+      font-size: 11px;
+      color: #a6b4a0;
+      min-height: 16px;
+    }
+
+    .status-line.ok { color: #9de8a9; }
+    .status-line.err { color: #ff9c9c; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 4, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(160deg, #111e13, #090f0a);
+      border: 1px solid #c8a84b;
+      border-radius: 8px;
+      padding: 20px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      color: #ecd178;
+      letter-spacing: 1.4px;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .modal-note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cad3c2;
+    }
+
+    .modal-note code {
+      color: #ecd178;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <header class="studio-head studio-only">
+      <div>
+        <h1>DOPPEL XP · POE2 DEATH COUNTER STUDIO</h1>
+        <p>Live Auto-Sync via <code>poe2_bridge.py</code> + Twitch-Chat (<code>!tod</code>, <code>!rip</code>, <code>!todreset</code>) · Für OBS &amp; StreamElements</p>
+      </div>
+      <div class="btn-row">
+        <button class="s-btn" id="btnTestBridgePing">Bridge Live-Test</button>
+        <button class="s-btn primary" id="btnOpenExport">StreamElements Export</button>
+      </div>
+    </header>
+
+    <section class="dc-stage">
+      <div id="dxp-poe2-deaths" class="poe2-dc layout-card" data-bridge="offline">
+        <div class="dc-rip-banner" id="dcRipBanner" aria-hidden="true">
+          <span class="rip-kicker">EXILE GEFALLEN</span>
+          <span class="rip-zone" id="dcRipZone">Wraeclast</span>
+        </div>
+
+        <div class="dc-plate">
+          <div class="dc-gem-socket" aria-hidden="true">
+            <div class="dc-gem-core"></div>
+          </div>
+
+          <div class="dc-top">
+            <div class="dc-title-wrap">
+              <span class="dc-crest-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                  <path d="M12 2.5C7.6 2.5 4.5 5.6 4.5 9.7c0 2.5 1.1 4.4 2.5 5.6v2.7c0 .8.6 1.5 1.4 1.5h7.2c.8 0 1.4-.7 1.4-1.5v-2.7c1.4-1.2 2.5-3.1 2.5-5.6 0-4.1-3.1-7.2-7.5-7.2Z" stroke="currentColor" stroke-width="1.6"/>
+                  <circle cx="9.2" cy="10.4" r="1.45" fill="currentColor"/>
+                  <circle cx="14.8" cy="10.4" r="1.45" fill="currentColor"/>
+                  <path d="M10.4 16v3.3M13.6 16v3.3M12 13.3l-1 1.7h2l-1-1.7Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="dc-title" id="dcTitleEl">POE2 &middot; TODE</span>
+            </div>
+            <span class="dc-bridge-dot" id="dcBridgeDot" title="PoE2 Bridge Status"></span>
+          </div>
+
+          <div class="dc-main">
+            <div class="dc-count-block">
+              <span class="dc-count" id="dcSessionCount">0</span>
+              <span class="dc-count-sub" id="dcSessionLabel">SESSION</span>
+            </div>
+
+            <div class="dc-meta-col" id="dcMetaCol">
+              <div class="dc-meta-row">
+                <span class="dc-meta-key">GESAMT</span>
+                <span class="dc-meta-val" id="dcTotalCount">0</span>
+              </div>
+              <div class="dc-meta-div"></div>
+              <div class="dc-meta-row">
+                <span class="dc-meta-key">DEATHLESS</span>
+                <span class="dc-meta-val ok" id="dcStreakCount">0 Maps</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dc-footer" id="dcFooterEl">
+            <span class="dc-footer-label">LETZTER ORT:</span>
+            <span class="dc-footer-zone" id="dcLastZone">Noch ungeschlagen</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="studio-grid studio-only">
+      <div class="panel">
+        <h2>Simulator &amp; Chat-Tests</h2>
+        <div class="btn-row">
+          <button class="s-btn" id="simDeathMap">+1 Tod (Map)</button>
+          <button class="s-btn" id="simDeathBoss">+1 Tod (Pinnacle)</button>
+          <button class="s-btn" id="simSubDeath">-1 Korrektur</button>
+          <button class="s-btn" id="simStreakPlus">Streak +1 Map</button>
+          <button class="s-btn" id="simChatRip">Chat-Test !rip</button>
+          <button class="s-btn" id="simResetSession">Session Reset</button>
+          <button class="s-btn danger" id="simResetAll">Alles Reset</button>
+        </div>
+        <div class="status-line" id="bridgeTestStatus">Bridge-Status: Im Studio pausiert (klicke oben auf „Bridge Live-Test“).</div>
+        <div class="hint-box">
+          <strong>Chat-Befehle (Broadcaster &amp; Mods):</strong><br />
+          <code>!tod</code> / <code>!rip</code> / <code>!death</code> (+1) &middot;
+          <code>!tod-</code> (-1) &middot;
+          <code>!todset 12</code> &middot;
+          <code>!todreset</code> (Session) &middot;
+          <code>!todallreset</code> (Session + Gesamt)
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Design &amp; Optionen</h2>
+        <div class="field-row">
+          <label for="cfgTitle">Titel</label>
+          <input id="cfgTitle" type="text" value="POE2 · TODE" />
+        </div>
+        <div class="field-grid-2">
+          <div class="field-row">
+            <label for="cfgLayout">Layout-Form</label>
+            <select id="cfgLayout">
+              <option value="card" selected>Plakette (Card)</option>
+              <option value="pill">Schmale Leiste (Pill)</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="cfgScale">Skalierung (%): <span id="lblScale">100</span>%</label>
+            <input id="cfgScale" type="range" min="60" max="180" step="5" value="100" />
+          </div>
+        </div>
+        <div class="field-grid-2">
+          <div class="field-row">
+            <label for="cfgShowMeta">Gesamt &amp; Streak</label>
+            <select id="cfgShowMeta">
+              <option value="yes" selected>Anzeigen</option>
+              <option value="no">Ausblenden</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="cfgShowZone">Letzter Todesort</label>
+            <select id="cfgShowZone">
+              <option value="yes" selected>Anzeigen</option>
+              <option value="no">Ausblenden</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-grid-2">
+          <div class="field-row">
+            <label for="cfgShowDot">Bridge-Punkt</label>
+            <select id="cfgShowDot">
+              <option value="yes" selected>Anzeigen</option>
+              <option value="no">Ausblenden</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label for="cfgChannel">Twitch-Kanal</label>
+            <input id="cfgChannel" type="text" value="d0ppelxp" />
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>OBS Browser Source &amp; Bridge</h2>
+        <div class="field-row">
+          <label for="cfgBridgeUrl">PoE2 Bridge URL</label>
+          <input id="cfgBridgeUrl" type="text" value="http://127.0.0.1:8116" />
+        </div>
+        <div class="field-row">
+          <label>Lokal über Bridge (Empfohlen)</label>
+          <div class="url-box">
+            <input id="outLocalUrl" type="text" readonly />
+            <button class="s-btn" id="copyLocalUrl">Copy</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <label>GitHub Pages (wenn Bridge lokal läuft)</label>
+          <div class="url-box">
+            <input id="outGhUrl" type="text" readonly />
+            <button class="s-btn" id="copyGhUrl">Copy</button>
+          </div>
+        </div>
+        <div class="hint-box">
+          Starte PoE2 + <code>START_POE2_OVERLAY.bat</code>, damit jeder Tod aus <code>Client.txt</code> automatisch gezählt und mit Zone + Deathless-Streak angezeigt wird.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div class="modal-backdrop" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="exportTitle">StreamElements Custom Widget Export</h3>
+        <button class="s-btn" id="btnCloseExport">Schließen</button>
+      </div>
+      <p class="modal-note">
+        1. In StreamElements: <strong>Add Widget &rarr; Static / Custom &rarr; Custom Widget</strong>.<br />
+        2. Klicke <strong>Open Editor</strong> und kopiere die 4 Tabs unten der Reihe nach hinein.<br />
+        3. In <strong>Fields (JSON)</strong> sind deine aktuellen Studio-Werte bereits eingetragen.
+      </p>
+      <div class="export-grid">
+        <button class="s-btn primary" data-copy="html">1. HTML kopieren</button>
+        <button class="s-btn primary" data-copy="css">2. CSS kopieren</button>
+        <button class="s-btn primary" data-copy="js">3. JS kopieren</button>
+        <button class="s-btn primary" data-copy="fields">4. Fields (JSON)</button>
+      </div>
+      <div class="status-line" id="exportStatus"></div>
+    </div>
+  </div>
+
+  <script src="streamelements_poe2_death_counter/3_JS.js"></script>
+  <script src="streamelements_poe2_death_counter/bundle_export.js"></script>
+  <script>
+    (function () {
+      if (!window.__DXP_POE2_DC_STUDIO__) return;
+
+      const GH_BASE = 'https://christophriemer93-stack.github.io/doppelxpstreamoverlay/gentlemen_poe2_death_counter.html';
+
+      const $ = (id) => document.getElementById(id);
+      const inputs = {
+        titleText: $('cfgTitle'),
+        layoutMode: $('cfgLayout'),
+        widgetScale: $('cfgScale'),
+        showMetaCol: $('cfgShowMeta'),
+        showLastZone: $('cfgShowZone'),
+        showBridgeDot: $('cfgShowDot'),
+        twitchChannel: $('cfgChannel'),
+        bridgeUrl: $('cfgBridgeUrl')
+      };
+
+      function getCfg() {
+        return {
+          titleText: inputs.titleText.value || 'POE2 · TODE',
+          layoutMode: inputs.layoutMode.value,
+          widgetScale: Number(inputs.widgetScale.value) || 100,
+          showMetaCol: inputs.showMetaCol.value,
+          showLastZone: inputs.showLastZone.value,
+          showBridgeDot: inputs.showBridgeDot.value,
+          twitchChannel: (inputs.twitchChannel.value || 'd0ppelxp').trim().toLowerCase(),
+          bridgeUrl: (inputs.bridgeUrl.value || 'http://127.0.0.1:8116').trim().replace(/\/+$/, ''),
+          useBridge: 'yes',
+          useIrcFallback: 'yes',
+          allowChatCommands: 'yes'
+        };
+      }
+
+      function updateUrls() {
+        const cfg = getCfg();
+        const params = new URLSearchParams();
+        params.set('obs', '1');
+        params.set('layout', cfg.layoutMode);
+        if (cfg.widgetScale !== 100) params.set('scale', String(cfg.widgetScale));
+        if (cfg.titleText !== 'POE2 · TODE') params.set('title', cfg.titleText);
+        if (cfg.twitchChannel !== 'd0ppelxp') params.set('channel', cfg.twitchChannel);
+        if (cfg.bridgeUrl !== 'http://127.0.0.1:8116') params.set('bridge', cfg.bridgeUrl);
+
+        const q = '?' + params.toString();
+        $('outLocalUrl').value = cfg.bridgeUrl + '/gentlemen_poe2_death_counter.html' + q;
+        $('outGhUrl').value = GH_BASE + q;
+      }
+
+      function syncStudio() {
+        $('lblScale').textContent = inputs.widgetScale.value;
+        updateUrls();
+        if (window.dxpPoe2DeathApi) {
+          window.dxpPoe2DeathApi.applyConfig(getCfg());
+        }
+      }
+
+      Object.values(inputs).forEach((el) => {
+        el.addEventListener('input', syncStudio);
+        el.addEventListener('change', syncStudio);
+      });
+
+      $('simDeathMap').addEventListener('click', () => {
+        window.dxpPoe2DeathApi?.addDeath(1, 'Mire (Tier 12)');
+      });
+
+      $('simDeathBoss').addEventListener('click', () => {
+        window.dxpPoe2DeathApi?.addDeath(1, 'The Burning Monolith');
+      });
+
+      $('simSubDeath').addEventListener('click', () => {
+        window.dxpPoe2DeathApi?.removeDeath(1);
+      });
+
+      $('simStreakPlus').addEventListener('click', () => {
+        if (!window.dxpPoe2DeathApi) return;
+        const st = window.dxpPoe2DeathApi.getState();
+        window.dxpPoe2DeathApi.setStreak((st.deathlessStreak || 0) + 1);
+      });
+
+      $('simChatRip').addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('onEventReceived', {
+          detail: {
+            listener: 'message',
+            event: {
+              data: {
+                msgId: 'studio-rip-' + Date.now(),
+                displayName: 'd0ppelxp',
+                text: '!rip',
+                badges: [{ type: 'broadcaster' }]
+              }
+            }
+          }
+        }));
+      });
+
+      $('simResetSession').addEventListener('click', () => {
+        window.dxpPoe2DeathApi?.resetSession(false);
+      });
+
+      $('simResetAll').addEventListener('click', () => {
+        window.dxpPoe2DeathApi?.resetSession(true);
+      });
+
+      async function copyText(txt, statusEl, label) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          if (statusEl) {
+            statusEl.textContent = label + ' in die Zwischenablage kopiert.';
+            statusEl.className = 'status-line ok';
+          }
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = 'Kopieren fehlgeschlagen: ' + err.message;
+            statusEl.className = 'status-line err';
+          }
+        }
+      }
+
+      $('copyLocalUrl').addEventListener('click', () => {
+        copyText($('outLocalUrl').value, $('bridgeTestStatus'), 'Lokale OBS-URL');
+      });
+
+      $('copyGhUrl').addEventListener('click', () => {
+        copyText($('outGhUrl').value, $('bridgeTestStatus'), 'GitHub-OBS-URL');
+      });
+
+      $('btnTestBridgePing').addEventListener('click', async () => {
+        const stEl = $('bridgeTestStatus');
+        const dotEl = $('dxp-poe2-deaths');
+        const url = getCfg().bridgeUrl + '/poe2/telemetry';
+        stEl.textContent = 'Frage ' + url + ' ab ...';
+        stEl.className = 'status-line';
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const deaths = Number(data?.session?.deaths ?? 0);
+          const streak = Number(data?.session?.deathlessStreak ?? 0);
+          const zone = data?.zone?.name || 'Unbekannt';
+          if (window.dxpPoe2DeathApi) {
+            window.dxpPoe2DeathApi.setSessionDeaths(deaths);
+            window.dxpPoe2DeathApi.setStreak(streak);
+          }
+          if (dotEl && getCfg().showBridgeDot !== 'no') {
+            dotEl.setAttribute('data-bridge', 'live');
+          }
+          stEl.textContent = `Bridge ONLINE — Zone: ${zone} | Session-Tode: ${deaths} | Deathless: ${streak}`;
+          stEl.className = 'status-line ok';
+        } catch (err) {
+          if (dotEl) dotEl.setAttribute('data-bridge', 'offline');
+          stEl.textContent = 'Bridge OFFLINE (nicht gestartet): ' + err.message;
+          stEl.className = 'status-line err';
+        }
+      });
+
+      // Export Modal
+      const modal = $('exportModal');
+      const exportStatus = $('exportStatus');
+      $('btnOpenExport').addEventListener('click', () => {
+        exportStatus.textContent = '';
+        modal.classList.add('open');
+      });
+      $('btnCloseExport').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+
+      modal.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const part = btn.getAttribute('data-copy');
+          const bundle = window.__DXP_POE2_DC_BUNDLE__;
+          if (!bundle) {
+            exportStatus.textContent = 'Bundle nicht geladen (bundle_export.js fehlt).';
+            exportStatus.className = 'status-line err';
+            return;
+          }
+          let payload = bundle[part] || '';
+          if (part === 'fields') {
+            try {
+              const fieldsObj = JSON.parse(bundle.fields);
+              const cfg = getCfg();
+              Object.keys(cfg).forEach((k) => {
+                if (fieldsObj[k] && Object.prototype.hasOwnProperty.call(fieldsObj[k], 'value')) {
+                  fieldsObj[k].value = cfg[k];
+                }
+              });
+              payload = JSON.stringify(fieldsObj, null, 2);
+            } catch (_e) {}
+          }
+          copyText(payload, exportStatus, part.toUpperCase());
+        });
+      });
+
+      syncStudio();
+    })();
+  </script>
+</body>
+</html>

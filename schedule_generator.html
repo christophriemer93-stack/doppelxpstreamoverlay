@@ -1,651 +1,766 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Gentlemen - Wochenprogramm Generator</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- html2canvas für 1-Klick HD Export als PNG -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-        :root {
-            --manor-black: #060a07;
-            --manor-green-deep: #0b140d;
-            --manor-green: #132216;
-            --gold-bright: #f0d57e;
-            --gold-metallic: #c8a84b;
-            --gold-dark: #826620;
-            --text-light: #f7f2e4;
-            --text-muted: rgba(247, 242, 228, 0.7);
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#06120c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Doppel XP Plan">
+  <meta name="application-name" content="Doppel XP Streamplan">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <title>DOPPEL XP • Streamplan Creator &amp; Salon Exporter</title>
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <!-- Google Fonts: Luxury Serif & Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=EB+Garamond:ital,wght@0,500;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,500;1,600;1,700&family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        body {
-            background-color: #040705;
-            color: var(--text-light);
-            font-family: 'Montserrat', sans-serif;
-            display: flex;
-            min-height: 100vh;
-        }
+  <!-- FontAwesome 6 Pro/Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-        /* Sidebar / Editor Controls */
-        .editor-sidebar {
-            width: 400px;
-            background: #09100a;
-            border-right: 2px solid rgba(200, 168, 75, 0.35);
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            overflow-y: auto;
-            max-height: 100vh;
-            box-shadow: 10px 0 30px rgba(0,0,0,0.8);
-            z-index: 20;
-        }
+  <!-- html2canvas for High-Res Image Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
-        .editor-title {
-            font-family: 'Cinzel', serif;
-            font-size: 17px;
-            font-weight: 800;
-            color: var(--gold-bright);
-            letter-spacing: 2px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid rgba(200, 168, 75, 0.3);
-            padding-bottom: 12px;
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .control-label {
-            font-family: 'Cinzel', serif;
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: var(--gold-metallic);
-            text-transform: uppercase;
-        }
-
-        .format-selector {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-        }
-
-        .format-btn {
-            background: #111a13;
-            border: 1px solid rgba(200, 168, 75, 0.3);
-            border-radius: 4px;
-            color: var(--text-light);
-            font-size: 11px;
-            padding: 8px 4px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .format-btn.active, .format-btn:hover {
-            border-color: var(--gold-bright);
-            background: #1e3323;
-            color: var(--gold-bright);
-            font-weight: 600;
-        }
-
-        /* Dynamische Liste der Tage */
-        .days-container {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .day-editor-card {
-            background: #0f1912;
-            border: 1px solid rgba(200, 168, 75, 0.25);
-            border-radius: 6px;
-            padding: 10px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            position: relative;
-        }
-
-        .day-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 2px;
-        }
-
-        .day-num-label {
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: var(--gold-bright);
-            text-transform: uppercase;
-        }
-
-        .btn-delete-day {
-            background: transparent;
-            border: none;
-            color: rgba(255, 100, 100, 0.7);
-            cursor: pointer;
-            font-size: 14px;
-            padding: 0 4px;
-            transition: color 0.2s;
-        }
-        .btn-delete-day:hover {
-            color: #ff4d4d;
-        }
-
-        .input-field {
-            background: #080d09;
-            border: 1px solid rgba(200, 168, 75, 0.3);
-            border-radius: 4px;
-            padding: 6px 10px;
-            color: #fff;
-            font-size: 12px;
-            font-family: 'Montserrat', sans-serif;
-        }
-        .input-field:focus {
-            outline: none;
-            border-color: var(--gold-bright);
-            box-shadow: 0 0 8px rgba(200, 168, 75, 0.3);
-        }
-
-        .btn-add-day {
-            background: #132216;
-            border: 1px dashed var(--gold-metallic);
-            border-radius: 6px;
-            color: var(--gold-bright);
-            font-family: 'Cinzel', serif;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            padding: 10px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: all 0.2s;
-        }
-        .btn-add-day:hover {
-            background: #1c3221;
-            border-color: var(--gold-bright);
-            box-shadow: 0 0 10px rgba(200, 168, 75, 0.2);
-        }
-
-        .export-btn {
-            background: linear-gradient(180deg, #c8a84b 0%, #9e7f2b 100%);
-            border: 1px solid #ffd875;
-            border-radius: 6px;
-            color: #060a07;
-            font-family: 'Cinzel', serif;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            padding: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .export-btn:hover {
-            background: linear-gradient(180deg, #e7ca6d 0%, #b89332 100%);
-            box-shadow: 0 0 20px rgba(231, 202, 109, 0.5);
-            transform: translateY(-2px);
-        }
-
-        /* Haupt-Arbeitsfläche / Canvas Preview */
-        .preview-workspace {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px;
-            overflow: auto;
-            background: radial-gradient(circle at center, #101a12 0%, #030604 100%);
-        }
-
-        /* Das eigentliche Programmheft */
-        .schedule-card {
-            position: relative;
-            background: linear-gradient(180deg, #09120b 0%, #050806 100%);
-            border: 2px solid var(--gold-metallic);
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95),
-                        inset 0 0 50px rgba(200, 168, 75, 0.08);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        /* Formate */
-        .format-portrait {
-            width: 580px;
-            min-height: 725px; /* Proportion 4:5 wie Instagram / Discord */
-            padding: 45px 45px 35px 45px;
-        }
-        .format-square {
-            width: 620px;
-            min-height: 620px; /* 1:1 */
-            padding: 35px 40px;
-        }
-        .format-story {
-            width: 440px;
-            min-height: 780px; /* 9:16 Story */
-            padding: 45px 35px 35px 35px;
-        }
-
-        /* Edle Rahmen-Ornamente */
-        .card-inner-border {
-            position: absolute;
-            inset: 12px;
-            border: 1px solid rgba(200, 168, 75, 0.35);
-            pointer-events: none;
-        }
-
-        .card-corner {
-            position: absolute;
-            font-size: 16px;
-            color: var(--gold-bright);
-            opacity: 0.85;
-            text-shadow: 0 0 8px var(--gold-bright);
-        }
-        .card-corner.tl { top: 16px; left: 16px; }
-        .card-corner.tr { top: 16px; right: 16px; }
-        .card-corner.bl { bottom: 16px; left: 16px; }
-        .card-corner.br { bottom: 16px; right: 16px; }
-
-        /* Header des Spielplans */
-        .schedule-header {
-            text-align: center;
-            position: relative;
-            z-index: 2;
-        }
-
-        .header-main-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 34px;
-            font-weight: 900;
-            color: #ffffff;
-            letter-spacing: 1px;
-            line-height: 1.1;
-            text-shadow: 0 4px 15px rgba(0,0,0,0.8);
-        }
-
-        .header-week-pill {
-            display: inline-block;
-            font-family: 'Cinzel', serif;
-            font-size: 11px;
-            letter-spacing: 2.5px;
-            color: var(--gold-bright);
-            background: rgba(20, 34, 23, 0.85);
-            border: 1px solid var(--gold-metallic);
-            padding: 4px 18px;
-            border-radius: 20px;
-            margin-top: 10px;
-            box-shadow: 0 0 15px rgba(200, 168, 75, 0.2);
-        }
-
-        .divider-line {
-            width: 100%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent 0%, rgba(200, 168, 75, 0.5) 50%, transparent 100%);
-            margin: 18px 0 14px 0;
-            position: relative;
-        }
-        .divider-diamond {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 11px;
-            color: var(--gold-bright);
-            background: #08100a;
-            padding: 0 8px;
-        }
-
-        /* Programm-Punkte (Liste) */
-        .schedule-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            position: relative;
-            z-index: 2;
-            margin: 10px 0;
-        }
-
-        .schedule-row {
-            display: flex;
-            align-items: center;
-            background: rgba(14, 24, 16, 0.65);
-            border: 1px solid rgba(200, 168, 75, 0.25);
-            border-radius: 6px;
-            padding: 10px 14px;
-            transition: all 0.2s;
-        }
-
-        .row-day-col {
-            width: 85px;
-            border-right: 1px solid rgba(200, 168, 75, 0.3);
-            padding-right: 10px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .row-day-name {
-            font-family: 'Cinzel', serif;
-            font-size: 12px;
-            font-weight: 800;
-            color: var(--gold-bright);
-            letter-spacing: 1px;
-        }
-
-        .row-time {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--text-muted);
-            letter-spacing: 0.5px;
-            margin-top: 1px;
-        }
-
-        .row-content-col {
-            flex: 1;
-            padding-left: 14px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .row-title {
-            font-family: 'Playfair Display', serif;
-            font-size: 15px;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: 0.5px;
-        }
-
-        .row-sub {
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 400;
-            margin-top: 2px;
-        }
-
-        .row-badge {
-            font-family: 'Cinzel', serif;
-            font-size: 9px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            padding: 4px 10px;
-            border-radius: 4px;
-            border: 1px solid rgba(200, 168, 75, 0.4);
-            background: rgba(200, 168, 75, 0.1);
-            color: var(--gold-bright);
-            white-space: nowrap;
-        }
-
-        /* Footer mit Social Links */
-        .schedule-footer {
-            border-top: 1px solid rgba(200, 168, 75, 0.3);
-            padding-top: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: relative;
-            z-index: 2;
-        }
-
-        .footer-channel-name {
-            font-family: 'Cinzel', serif;
-            font-size: 13px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            color: #ffffff;
-        }
-
-        .footer-url {
-            font-size: 11px;
-            color: var(--gold-metallic);
-            letter-spacing: 1px;
-            font-weight: 600;
-        }
-    </style>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="theme-green-gold">
 
-    <!-- Linke Bearbeitungs-Leiste -->
-    <div class="editor-sidebar">
-        <div class="editor-title">
-            <span>📜</span>
-            <span>Programmheft-Editor</span>
+  <!-- TOP APP HEADER -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="channel-pill">
+        <span class="fleur-icon">⚜</span>
+        <div class="brand-titles">
+          <span class="brand-text">DOPPEL XP</span>
+          <span class="sub-text">STREAMPLAN STUDIO</span>
         </div>
-
-        <!-- Format-Wähler -->
-        <div class="control-group">
-            <div class="control-label">Format wählen</div>
-            <div class="format-selector">
-                <div class="format-btn active" onclick="setFormat('portrait', this)">Post (4:5)</div>
-                <div class="format-btn" onclick="setFormat('square', this)">Quadrat (1:1)</div>
-                <div class="format-btn" onclick="setFormat('story', this)">Story (9:16)</div>
-            </div>
-        </div>
-
-        <!-- Woche / Datum -->
-        <div class="control-group">
-            <div class="control-label">Kalenderwoche / Zeitraum</div>
-            <input type="text" id="inputWeek" class="input-field" value="WOCHE VOM 20. – 26. OKTOBER" oninput="renderCard()">
-        </div>
-
-        <!-- Programmtage -->
-        <div class="control-label" style="margin-top: 6px;">Sendetermine dieser Woche</div>
-
-        <!-- Container für dynamische Tage -->
-        <div class="days-container" id="daysEditorContainer"></div>
-
-        <!-- Tag hinzufügen Button -->
-        <button class="btn-add-day" onclick="addNewDay()">
-            <span>➕</span>
-            <span>Weiteren Stream-Tag hinzufügen</span>
-        </button>
-
-        <!-- Export Button -->
-        <button class="export-btn" onclick="exportSchedulePng()">
-            <span>💾</span>
-            <span>Als HD-Bild herunterladen</span>
-        </button>
-        <p style="font-size: 10px; color: rgba(247,242,228,0.5); text-align: center;">
-            Perfekt fertig gerechnet für Instagram-Feed, Story, Discord & Twitter!
-        </p>
+      </div>
     </div>
 
-    <!-- Mittlerer Vorschau-Bereich -->
-    <div class="preview-workspace">
-        <div class="schedule-card format-portrait" id="scheduleCard">
-            <!-- Rahmen & Ecken -->
-            <div class="card-inner-border"></div>
-            <div class="card-corner tl">❖</div>
-            <div class="card-corner tr">❖</div>
-            <div class="card-corner bl">❖</div>
-            <div class="card-corner br">❖</div>
+    <!-- CENTER STUDIO CONTROLS (FORMAT & THEME) -->
+    <div class="header-center-controls">
+      <!-- FORMAT SWITCHER (SEGMENTED PILL) -->
+      <div class="format-segmented-bar" id="formatSelector">
+        <button class="pill-btn active" data-format="story" title="Instagram Story &amp; TikTok (9:16)">
+          <i class="fa-solid fa-mobile-screen"></i> <span>Story (9:16)</span>
+        </button>
+        <button class="pill-btn" data-format="feed" title="Instagram Feed (4:5)">
+          <i class="fa-solid fa-square-envelope"></i> <span>Feed (4:5)</span>
+        </button>
+        <button class="pill-btn" data-format="banner" title="Twitter / X &amp; Discord (16:9)">
+          <i class="fa-solid fa-tv"></i> <span>Quer (16:9)</span>
+        </button>
+        <button class="pill-btn" data-format="square" title="Quadrat (1:1)">
+          <i class="fa-solid fa-square"></i> <span>Quadrat (1:1)</span>
+        </button>
+      </div>
 
-            <!-- Header -->
-            <div class="schedule-header">
-                <h1 class="header-main-title">Wochenprogramm</h1>
-                <div class="header-week-pill" id="cardWeek">WOCHE VOM 20. – 26. OKTOBER</div>
-
-                <div class="divider-line">
-                    <span class="divider-diamond">❖</span>
-                </div>
-            </div>
-
-            <!-- Liste der Tage (dynamisch) -->
-            <div class="schedule-list" id="scheduleListContainer"></div>
-
-            <!-- Footer -->
-            <div class="schedule-footer">
-                <div class="footer-channel">
-                    <div>
-                        <div class="footer-channel-name">D0PPELXP</div>
-                    </div>
-                </div>
-                <div class="footer-url">twitch.tv/d0ppelxp</div>
-            </div>
+      <!-- SALON THEME PICKER (LUXURY DROPDOWN) -->
+      <div class="theme-dropdown" id="themeDropdownWrapper">
+        <button class="theme-dropdown-trigger" id="themeDropdownBtn" type="button" title="Salon-Stil wechseln">
+          <span class="theme-swatch-dot dot-green-gold" id="activeThemeDot"></span>
+          <span class="theme-current-name" id="activeThemeLabel">British Green &amp; Gold</span>
+          <i class="fa-solid fa-chevron-down theme-chevron"></i>
+        </button>
+        <div class="theme-dropdown-menu" id="themeDropdownMenu">
+          <div class="theme-pills" id="themeSelector">
+            <button class="theme-dropdown-item active" data-theme="theme-green-gold" title="Original Salon: British Racing Green &amp; Antikgold">
+              <span class="theme-swatch-dot dot-green-gold"></span>
+              <div class="theme-item-text">
+                <span class="item-title">British Green &amp; Gold</span>
+                <span class="item-sub">Klassischer Gentlemen's Salon</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-bordeaux-gold" title="Royal Bordeaux &amp; Gold: Herrensitz &amp; Wein">
+              <span class="theme-swatch-dot dot-bordeaux-gold"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Bordeaux &amp; Gold</span>
+                <span class="item-sub">Royal Vintage &amp; Wein</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-navy-silver" title="Midnight Navy &amp; Silber: Der Blaue Salon">
+              <span class="theme-swatch-dot dot-navy-silver"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Midnight Navy &amp; Silber</span>
+                <span class="item-sub">Der Blaue Salon</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-amber-lounge" title="Cognac &amp; Bernstein: Chesterfield Lounge">
+              <span class="theme-swatch-dot dot-amber-lounge"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Amber Lounge</span>
+                <span class="item-sub">Cognac &amp; Chesterfield</span>
+              </div>
+            </button>
+            <button class="theme-dropdown-item" data-theme="theme-black-gold" title="Black Tie Gala: Mattschwarz &amp; Champagner">
+              <span class="theme-swatch-dot dot-black-gold"></span>
+              <div class="theme-item-text">
+                <span class="item-title">Black Tie</span>
+                <span class="item-sub">Mattschwarz &amp; Champagner</span>
+              </div>
+            </button>
+          </div>
         </div>
+      </div>
     </div>
 
-    <script>
-        // Initiale Daten
-        let daysData = [
-            {
-                day: "DIENSTAG",
-                time: "19:00 UHR",
-                badge: "GAMING",
-                title: "Gentlemen's Gaming Reserve",
-                sub: "Story-Abenteuer & Community-Taktik"
-            },
-            {
-                day: "DONNERSTAG",
-                time: "19:00 UHR",
-                badge: "VARIETY",
-                title: "Der Zigarrenclub & Talk",
-                sub: "Deep Dive Talk, Memes & Chat-Duell"
-            },
-            {
-                day: "SAMSTAG",
-                time: "20:00 UHR",
-                badge: "SALON SPECIAL",
-                title: "Großer Salon-Galaabend",
-                sub: "Uhren-Ziehung, Fasanenjagd & Community-Games"
-            },
-            {
-                day: "SONNTAG",
-                time: "SPONTAN",
-                badge: "RESERVE",
-                title: "Sonntags-Depesche & Entspannung",
-                sub: "Gemütlicher Ausklang der Woche"
-            }
-        ];
+    <!-- EXPORT ACTIONS (RIGHT) -->
+    <div class="header-actions">
+      <button type="button" class="sync-status-pill" id="syncCloudPill" title="Automatischer Live-Sync zwischen Mobile &amp; Desktop (Klick für Sofort-Abgleich)">
+        <span class="sync-dot"></span>
+        <span id="syncCloudLabel">Live-Sync</span>
+      </button>
+      <button class="btn btn-secondary btn-icon-compact" id="btnOpenTwitchModal" title="Twitch Helix &amp; IGDB Live-Suche einrichten">
+        <i class="fa-brands fa-twitch" style="color:#a855f7;"></i> <span>Twitch</span>
+        <span class="twitch-live-indicator" id="headerTwitchIndicator" title="Twitch Status"></span>
+      </button>
+      <button class="btn btn-secondary btn-icon-compact" id="btnCopyCaption" title="Formatierter Text für Discord, Twitter &amp; Instagram">
+        <i class="fa-solid fa-file-lines"></i> <span>Post-Text</span>
+      </button>
+      <button class="btn btn-secondary btn-icon-compact" id="btnCopyClipboard" title="Grafik in Zwischenablage kopieren (Strg + V in Discord)">
+        <i class="fa-regular fa-copy"></i> <span>Kopieren</span>
+      </button>
+      <button class="btn btn-gold-glow" id="btnDownloadImage" title="Als hochauflösendes Bild herunterladen">
+        <i class="fa-solid fa-download"></i> <span>Bild (PNG)</span>
+      </button>
+      <button class="btn btn-dark-gold" id="btnDownloadVideo" title="Als 15 Sekunden Video mit schwebendem Goldstaub &amp; weichen Einblendungen exportieren">
+        <i class="fa-solid fa-film"></i> <span>15s Video</span>
+      </button>
+    </div>
+  </header>
 
-        function renderEditor() {
-            const container = document.getElementById('daysEditorContainer');
-            container.innerHTML = '';
+  <!-- MOBILE VIEW NAVIGATION (Screens <= 900px) -->
+  <nav class="mobile-tab-nav" id="mobileTabNav">
+    <button class="mobile-tab-btn active" data-tab="editor" id="tabBtnEditor">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>Plan bearbeiten</span>
+    </button>
+    <button class="mobile-tab-btn" data-tab="preview" id="tabBtnPreview">
+      <i class="fa-solid fa-eye"></i>
+      <span>Live-Vorschau</span>
+    </button>
+  </nav>
 
-            daysData.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = 'day-editor-card';
-                card.innerHTML = `
-                    <div class="day-card-header">
-                        <span class="day-num-label">Tag ${index + 1}</span>
-                        <button class="btn-delete-day" onclick="removeDay(${index})" title="Diesen Tag entfernen">✕</button>
-                    </div>
-                    <div style="display: flex; gap: 8px;">
-                        <input type="text" class="input-field" style="width: 80px;" value="${item.day}" oninput="updateItem(${index}, 'day', this.value)" placeholder="Wochentag">
-                        <input type="text" class="input-field" style="width: 85px;" value="${item.time}" oninput="updateItem(${index}, 'time', this.value)" placeholder="Uhrzeit">
-                        <input type="text" class="input-field" style="flex: 1;" value="${item.badge}" oninput="updateItem(${index}, 'badge', this.value)" placeholder="Kategorie / Badge">
-                    </div>
-                    <input type="text" class="input-field" value="${item.title}" oninput="updateItem(${index}, 'title', this.value)" placeholder="Stream Titel / Thema">
-                    <input type="text" class="input-field" value="${item.sub}" oninput="updateItem(${index}, 'sub', this.value)" placeholder="Beschreibung / Details">
-                `;
-                container.appendChild(card);
-            });
-        }
+  <!-- MAIN APP CONTAINER -->
+  <div class="app-layout">
+    
+    <!-- LEFT SIDEBAR: CONTROLS & DAY BUILDER -->
+    <aside class="sidebar-editor" id="sidebarEditor">
+      
+      <!-- SIDEBAR TABS (STREAMLINED EXECUTIVE UI) -->
+      <div class="sidebar-tab-bar" id="sidebarTabBar">
+        <button class="sidebar-tab-btn active" data-tab="tab-days" id="tabBtnDays">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Wochenplan</span>
+          <span class="tab-count-pill" id="dayCountBadge">7</span>
+        </button>
+        <button class="sidebar-tab-btn" data-tab="tab-meta" id="tabBtnMeta">
+          <i class="fa-solid fa-feather"></i>
+          <span>Salon &amp; Header</span>
+        </button>
+        <button class="sidebar-tab-btn" data-tab="tab-templates" id="tabBtnTemplates">
+          <i class="fa-solid fa-folder-bookmark"></i>
+          <span>Vorlagen</span>
+        </button>
+      </div>
 
-        function renderCard() {
-            document.getElementById('cardWeek').innerText = document.getElementById('inputWeek').value;
-            const listContainer = document.getElementById('scheduleListContainer');
-            listContainer.innerHTML = '';
+      <!-- TAB 1: WOCHENPLAN (PRIMARY STREAMLINED STAGE) -->
+      <div class="sidebar-tab-pane active" id="tab-days">
+        
+        <!-- DAYS TOOLBAR & QUICK ADD -->
+        <div class="days-toolbar-card">
+          <div class="toolbar-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddDay" title="Standard-Tag hinzufügen">
+              <i class="fa-solid fa-plus"></i> <span>Tag hinzufügen</span>
+            </button>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-outline btn-sm" id="btnToggleAllAccordion" title="Alle Tage einklappen / aufklappen">
+                <i class="fa-solid fa-layer-group"></i> <span id="toggleAllAccordionLabel">Alle zuklappen</span>
+              </button>
+              <button type="button" class="btn btn-outline btn-sm btn-danger-ghost" id="btnClearAllDays" title="Alle Tage aus der Woche entfernen">
+                <i class="fa-solid fa-trash-can"></i> <span>Leeren</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="quick-preset-bar mt-2">
+            <span class="preset-label">Schnell-Slots:</span>
+            <div class="quick-preset-chips-scroll">
+              <button class="btn btn-xs btn-gold-pill" id="btnAddDartsDay" title="501 Darts Salon hinzufügen">🎯 Darts</button>
+              <button class="btn btn-xs btn-blue-pill" id="btnAddGamingDay" title="Salon Gaming Night hinzufügen">🎮 Gaming</button>
+              <button class="btn btn-xs btn-kitchen-pill" id="btnAddKitchenDay" title="The Estate Kitchen hinzufügen">🍴 Kitchen</button>
+              <button class="btn btn-xs btn-purple-pill" id="btnAddReactionDay" title="Reaction Salon hinzufügen">💬 Reaction</button>
+            </div>
+          </div>
+        </div>
 
-            daysData.forEach(item => {
-                const row = document.createElement('div');
-                row.className = 'schedule-row';
-                row.innerHTML = `
-                    <div class="row-day-col">
-                        <span class="row-day-name">${item.day}</span>
-                        <span class="row-time">${item.time}</span>
-                    </div>
-                    <div class="row-content-col">
-                        <span class="row-title">${item.title}</span>
-                        <span class="row-sub">${item.sub}</span>
-                    </div>
-                    <span class="row-badge">${item.badge}</span>
-                `;
-                listContainer.appendChild(row);
-            });
-        }
+        <!-- DAYS LIST CONTAINER (ACCORDIONS GENERATED BY APP.JS) -->
+        <div class="days-list-container mt-2" id="daysListContainer">
+          <!-- Populated dynamically by app.js -->
+        </div>
 
-        function updateItem(index, field, value) {
-            daysData[index][field] = value;
-            renderCard();
-        }
+        <!-- COMPACT SOCIAL ANNOUNCEMENT BUTTON -->
+        <div class="quick-social-footer mt-3">
+          <button class="btn btn-secondary w-full" id="btnOpenSocialModalSidebar">
+            <i class="fa-solid fa-file-lines"></i> <span>Social-Texte &amp; Discord generieren</span>
+          </button>
+        </div>
 
-        function addNewDay() {
-            const nextDayNames = ["MONTAG", "DIENSTAG", "MITTWOCH", "DONNERSTAG", "FREITAG", "SAMSTAG", "SONNTAG"];
-            const nextName = nextDayNames[daysData.length % nextDayNames.length] || "STREAM";
+      </div>
 
-            daysData.push({
-                day: nextName,
-                time: "19:00 UHR",
-                badge: "SPECIAL",
-                title: "Neuer Stream",
-                sub: "Thema & Programm eintragen"
-            });
-            renderEditor();
-            renderCard();
-        }
+      <!-- TAB 2: SALON & HEADER METADATA -->
+      <div class="sidebar-tab-pane" id="tab-meta">
+        
+        <div class="editor-section">
+          <div class="section-title">
+            <i class="fa-solid fa-feather" style="color: var(--gold-accent);"></i>
+            <span>Salon &amp; Wochen-Titel</span>
+          </div>
+          
+          <div class="form-group mt-2">
+            <label>Kanal-Name</label>
+            <input type="text" id="inpStreamerName" value="DOPPEL XP" placeholder="DOPPEL XP">
+          </div>
 
-        function removeDay(index) {
-            if (daysData.length <= 1) {
-                alert("Es muss mindestens 1 Tag im Plan bleiben.");
-                return;
-            }
-            daysData.splice(index, 1);
-            renderEditor();
-            renderCard();
-        }
+          <div class="form-group mt-2">
+            <label>Untertitel / Motto des Salons</label>
+            <input type="text" id="inpMotto" value="Wochenprogramm des Salons" placeholder="z. B. Wochenprogramm des Salons">
+          </div>
 
-        function setFormat(fmt, el) {
-            const card = document.getElementById('scheduleCard');
-            card.className = 'schedule-card format-' + fmt;
-            document.querySelectorAll('.format-btn').forEach(btn => btn.classList.remove('active'));
-            el.classList.add('active');
-        }
+          <div class="form-row mt-2">
+            <div class="form-group flex-1">
+              <label>Kalenderwoche (Badge)</label>
+              <input type="text" id="inpWeekTag" value="" placeholder="KW 48">
+            </div>
+            <div class="form-group flex-1">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <label style="margin:0;">Wochen-Montag</label>
+                <button type="button" class="btn btn-xs btn-secondary" id="btnUseCurrentWeek" title="Automatisch auf die laufende Woche (Mo–So) setzen">
+                  <i class="fa-solid fa-calendar-check"></i> Aktuelle Woche
+                </button>
+              </div>
+              <input type="date" id="inpStartDate">
+            </div>
+          </div>
 
-        function exportSchedulePng() {
-            const card = document.getElementById('scheduleCard');
-            const scale = 2; // HD Qualität
+          <div class="form-group mt-2">
+            <label>Angezeigter Datumsbereich</label>
+            <input type="text" id="inpDateRange" value="">
+          </div>
+        </div>
 
-            html2canvas(card, {
-                scale: scale,
-                backgroundColor: null,
-                useCORS: true
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = 'd0ppelxp_wochenprogramm.png';
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-            });
-        }
+        <!-- SOCIAL MEDIA HANDLES (FOOTER) -->
+        <div class="editor-section mt-3">
+          <div class="section-title">
+            <i class="fa-solid fa-share-nodes" style="color: var(--gold-accent);"></i>
+            <span>Social Links &amp; Fußleiste</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label><i class="fa-brands fa-twitch"></i> Twitch</label>
+              <input type="text" id="inpTwitch" value="twitch.tv/d0ppelxp">
+            </div>
+            <div class="form-group">
+              <label><i class="fa-brands fa-youtube"></i> YouTube</label>
+              <input type="text" id="inpYoutube" value="DOPPEL XP">
+            </div>
+            <div class="form-group">
+              <label><i class="fa-brands fa-discord"></i> Discord</label>
+              <input type="text" id="inpDiscord" value="discord.gg/8aWnbTwJTM">
+            </div>
+            <div class="form-group">
+              <label><i class="fa-brands fa-instagram"></i> Instagram</label>
+              <input type="text" id="inpInsta" value="@d0ppelxp">
+            </div>
+          </div>
+        </div>
 
-        // Init
-        renderEditor();
-        renderCard();
-    </script>
+        <!-- MINIMAL EDITORIAL STIL & STORY-STUDIO LOOK -->
+        <div class="editor-section mt-3">
+          <div class="section-title">
+            <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--gold-accent);"></i>
+            <span>Minimal-Stil &amp; Story-Optik</span>
+          </div>
+          <p class="section-desc">Gestalte den Wochenplan im klaren Editorial-Stil deines Instagram Story Studios.</p>
+
+          <div class="editorial-preset-grid mt-2" id="sidebarEditorialGrid">
+            <button type="button" class="editorial-chip-btn active" data-editorial="pure">01 &middot; Pure Editorial</button>
+            <button type="button" class="editorial-chip-btn" data-editorial="hairline">02 &middot; Hairline Frame</button>
+            <button type="button" class="editorial-chip-btn" data-editorial="cinema">03 &middot; Cinema Mood</button>
+            <button type="button" class="editorial-chip-btn" data-editorial="galerie">04 &middot; Galerie Matte</button>
+          </div>
+
+          <div class="form-row mt-2" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group">
+              <label>Schrift-Mix</label>
+              <select id="selEditorialFont">
+                <option value="playfair">Salon Editorial (Playfair)</option>
+                <option value="cinzel">Gazette Caps (Cinzel)</option>
+                <option value="garamond">Poesie (EB Garamond)</option>
+                <option value="montserrat">Clean Modern (Montserrat)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Farbakzent</label>
+              <select id="selEditorialAccent">
+                <option value="gold">Reinwei&szlig; + Champagner</option>
+                <option value="white">Nur Reinwei&szlig; (Ultra Clean)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2 mt-2">
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkShowCovers" checked>
+              <span>Spiel-Cover anzeigen</span>
+            </label>
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkVignette" checked>
+              <span>Tiefe / Vignette</span>
+            </label>
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkCornerOrnaments">
+              <span>Feine Au&szlig;enlinie (02)</span>
+            </label>
+          </div>
+
+          <div class="mt-3" style="padding-top:10px; border-top:1px solid rgba(200,168,75,0.18);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <label style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--gold-accent); margin:0;">Stimmungs-Foto (Stil 03 / Alle)</label>
+              <button type="button" class="btn btn-xs btn-outline" id="btnClearBackdrop">Ohne Foto</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <label class="btn btn-xs btn-secondary" style="cursor:pointer;">
+                <i class="fa-regular fa-image"></i> Foto w&auml;hlen
+                <input type="file" id="inpBackdropFile" accept="image/*" style="display:none;">
+              </label>
+              <button type="button" class="btn btn-xs btn-outline" id="btnUseHighlightBackdrop">
+                <i class="fa-solid fa-sparkles"></i> Highlight-Cover als Blur
+              </button>
+            </div>
+            <div class="form-group mt-2">
+              <label style="display:flex; justify-content:space-between;"><span>Abdunklung</span> <span id="lblBackdropScrim">74%</span></label>
+              <input type="range" id="rngBackdropScrim" min="35" max="92" value="74" style="width:100%; accent-color:var(--gold-accent);">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 3: VORLAGEN & SALON-PROFILE -->
+      <div class="sidebar-tab-pane" id="tab-templates">
+        
+        <div class="editor-section">
+          <div class="section-title">
+            <i class="fa-solid fa-folder-bookmark" style="color: var(--gold-accent);"></i>
+            <span>Gespeicherte Wochenpläne</span>
+          </div>
+          <p class="section-desc">
+            Wechsle mit einem Klick zwischen deinen Vorlagen (Darts, Gaming Night, Kitchen Special) oder sichere den aktuellen Plan als neues Profil.
+          </p>
+
+          <div class="form-group mt-2">
+            <label>Vorlage auswählen</label>
+            <div style="display:flex; gap:8px;">
+              <select class="form-select flex-1" id="selTemplates">
+                <!-- Populated dynamically by app.js -->
+              </select>
+              <button class="btn btn-outline btn-danger-ghost" id="btnDeleteTemplate" title="Ausgewählte Vorlage löschen" style="display:none; padding:0 12px;">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-row mt-2" style="display:flex; gap:8px;">
+            <button class="btn btn-primary flex-1" id="btnLoadTemplate">
+              <i class="fa-solid fa-folder-open"></i> <span>Vorlage anwenden</span>
+            </button>
+            <button class="btn btn-secondary flex-1" id="btnSaveAsTemplate">
+              <i class="fa-solid fa-floppy-disk"></i> <span>Als Vorlage sichern</span>
+            </button>
+          </div>
+
+          <!-- Inline Save New Template Box -->
+          <div id="inlineSaveTemplateBox" style="display:none; margin-top:10px; padding:12px; background:rgba(0,0,0,0.4); border:1px solid var(--gold-accent); border-radius:10px;">
+            <label style="font-size:12px; font-weight:700; color:#fff; display:block; margin-bottom:6px;">Name für die neue Vorlage:</label>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="inpNewTemplateName" placeholder="z. B. Darts-Turnier, Gaming-Woche..." style="flex:1; font-size:13px; padding:7px 10px; border-radius:6px; border:1px solid rgba(255,255,255,0.18); background:rgba(0,0,0,0.5); color:#fff;">
+              <button class="btn btn-primary btn-sm" id="btnConfirmSaveTemplate"><i class="fa-solid fa-check"></i> Speichern</button>
+              <button class="btn btn-outline btn-sm" id="btnCancelSaveTemplate">Abbrechen</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MOBILE QUICK PREVIEW JUMP BUTTON -->
+      <div class="mobile-only-jump-section">
+        <button class="btn btn-gold-glow w-full" id="btnMobileGoPreview">
+          <i class="fa-solid fa-eye"></i> <span>Zur Live-Vorschau wechseln</span>
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- RIGHT PREVIEW STAGE -->
+    <section class="stage-viewport">
+      
+      <!-- Viewport Meta Bar -->
+      <div class="viewport-info-bar">
+        <div class="info-left">
+          <button class="btn-xs btn-outline mobile-only-inline" id="btnMobileBackEditor"><i class="fa-solid fa-arrow-left"></i> Bearbeiten</button>
+          <span class="live-pill"><span class="dot"></span> SALON LIVE-VORSCHAU</span>
+          <span class="res-tag" id="previewResLabel">1080 × 1920 px (Instagram Story)</span>
+        </div>
+        <div class="info-right">
+          <div class="stage-editorial-bar" id="stageEditorialBar" title="Minimal-Stil umschalten">
+            <button type="button" class="stage-ed-btn active" data-editorial="pure">01 Pure</button>
+            <button type="button" class="stage-ed-btn" data-editorial="hairline">02 Frame</button>
+            <button type="button" class="stage-ed-btn" data-editorial="cinema">03 Cinema</button>
+            <button type="button" class="stage-ed-btn" data-editorial="galerie">04 Galerie</button>
+          </div>
+          <button class="btn-xs btn-outline" id="btnPlayPreview"><i class="fa-solid fa-play"></i> Animation</button>
+          <span class="tip"><i class="fa-solid fa-lightbulb"></i> Direktklick auf Texte bearbeitet live</span>
+        </div>
+      </div>
+
+      <!-- Canvas Center Container -->
+      <div class="canvas-scroll-wrapper">
+        
+        <!-- THE EXPORTABLE STREAMPLAN CARD (DOPPEL XP MINIMAL EDITORIAL) -->
+        <div class="salon-card format-story editorial-pure font-playfair accent-gold" id="salonCard">
+
+          <!-- Optional Blurred Backdrop Photo Layer -->
+          <div class="salon-backdrop-layer" id="cardBackdropLayer">
+            <img id="cardBackdropImg" alt="" style="display:none;">
+            <div class="salon-backdrop-scrim" id="cardBackdropScrim"></div>
+          </div>
+
+          <!-- Outer Perimeter Line (Style 02 Hairline Frame) -->
+          <div class="salon-outer-frame">
+            <div class="salon-inner-frame">
+              <span class="corner-flourish tl"></span>
+              <span class="corner-flourish tr"></span>
+              <span class="corner-flourish bl"></span>
+              <span class="corner-flourish br"></span>
+            </div>
+          </div>
+
+          <!-- Background Canvas for Floating Gold Dust Particles -->
+          <canvas class="salon-particles-canvas" id="previewParticlesCanvas"></canvas>
+          <div class="salon-vignette-overlay"></div>
+
+          <!-- CARD HEADER -->
+          <header class="salon-top-header" id="cardTopHeader">
+            <div class="salon-ornament-line">
+              <span class="fleur-de-lis">⚜</span>
+              <span class="salon-brand-name editable" id="cardStreamerName" contenteditable="true">DOPPEL XP</span>
+              <span class="fleur-de-lis">⚜</span>
+            </div>
+            
+            <h1 class="salon-main-title editable" id="cardMainTitle" contenteditable="true">
+              STREAMPLAN
+            </h1>
+
+            <div class="salon-motto-subtitle editable" id="cardMotto" contenteditable="true">
+              Wochenprogramm des Salons
+            </div>
+
+            <div class="salon-date-bar">
+              <span class="salon-kw-pill editable" id="cardWeekTag" contenteditable="true">KW 44</span>
+              <span class="salon-date-range editable" id="cardDateRange" contenteditable="true">26. OKTOBER – 01. NOVEMBER 2026</span>
+            </div>
+          </header>
+
+          <!-- DYNAMIC STREAM DAYS CONTAINER -->
+          <main class="salon-days-container" id="cardDaysContainer">
+            <!-- Rendered dynamically by app.js -->
+          </main>
+
+          <!-- CARD FOOTER (Socials & Channel info) -->
+          <footer class="salon-bottom-footer" id="cardFooter">
+            <div class="salon-divider-line">
+              <span class="divider-flourish">⚜</span>
+            </div>
+            <div class="salon-social-row">
+              <div class="social-item">
+                <i class="fa-brands fa-twitch"></i>
+                <span class="editable" id="cardTwitchHandle" contenteditable="true">TWITCH.TV/D0PPELXP</span>
+              </div>
+              <span class="dot-separator">•</span>
+              <div class="social-item">
+                <i class="fa-brands fa-youtube"></i>
+                <span class="editable" id="cardYoutubeHandle" contenteditable="true">DOPPEL XP</span>
+              </div>
+              <span class="dot-separator">•</span>
+              <div class="social-item">
+                <i class="fa-brands fa-discord"></i>
+                <span class="editable" id="cardDiscordHandle" contenteditable="true">DISCORD.GG/8AWNBTWJTM</span>
+              </div>
+            </div>
+          </footer>
+
+        </div>
+        <!-- /salonCard -->
+
+      </div>
+    </section>
+  </div>
+
+  <!-- GAME SUGGESTIONS POPUP -->
+  <div class="game-suggestions-popup" id="gameSuggestionsPopup" style="display:none;"></div>
+
+  <!-- VIDEO RENDERING MODAL -->
+  <div class="video-modal-overlay" id="videoModal">
+    <div class="video-modal-card">
+      <div class="modal-icon"><i class="fa-solid fa-film fa-spin-pulse"></i></div>
+      <h3 class="modal-title">15s MP4 Video des Salons wird erstellt</h3>
+      <p class="modal-desc" id="videoModalDesc">Rendere sanften Goldstaub &amp; Tages-Einblendungen...</p>
+      
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar-fill" id="videoProgressBar" style="width: 0%;"></div>
+      </div>
+      <div class="progress-label" id="videoProgressLabel">0% (0 / 15s)</div>
+      
+      <button class="btn-sm btn-secondary mt-3" id="btnCancelVideo">Abbrechen</button>
+    </div>
+  </div>
+
+  <!-- DISCORD / X / INSTAGRAM SOCIAL TEXT MODAL -->
+  <div class="caption-modal-overlay" id="captionModal">
+    <div class="caption-modal-card social-modal-card">
+      <div class="caption-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-icon-badge"><i class="fa-solid fa-bullhorn"></i></div>
+          <div>
+            <h3 style="font-size:17px; font-weight:800; color:#fff; margin:0;">Social-Texte &amp; Salon-Ankündigungen</h3>
+            <p style="font-size:12px; color:rgba(255,255,255,0.7); margin:2px 0 0 0;">Fertig formatiert mit Emojis, Daten &amp; Links zum Direktkopieren</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-outline" id="btnCloseCaptionModal" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- PLATFORM TABS -->
+      <div class="social-tabs-nav mt-3">
+        <button class="social-tab-btn active" id="tabBtnDiscord" data-platform="discord">
+          <i class="fa-brands fa-discord"></i> <span>Discord Markdown</span>
+        </button>
+        <button class="social-tab-btn" id="tabBtnTwitter" data-platform="twitter">
+          <i class="fa-brands fa-x-twitter"></i> <span>X / Twitter</span>
+        </button>
+        <button class="social-tab-btn" id="tabBtnInstagram" data-platform="instagram">
+          <i class="fa-brands fa-instagram"></i> <span>Instagram / Threads</span>
+        </button>
+      </div>
+
+      <!-- PLATFORM OPTIONS TOOLBAR -->
+      <div class="social-options-toolbar mt-2" id="socialOptionsToolbar">
+        
+        <!-- DISCORD OPTIONS -->
+        <div class="platform-options-group" id="optsDiscord" style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label style="font-size:12px; font-weight:600; color:#cbd5e1;">Rolle:</label>
+            <select id="selDiscordPing" style="font-size:12px; padding:4px 8px; border-radius:6px; background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); color:#fff; cursor:pointer;">
+              <option value="pings" selected>@XP-Pings</option>
+              <option value="everyone">@everyone</option>
+              <option value="here">@here</option>
+              <option value="none">Kein Ping</option>
+            </select>
+          </div>
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkDiscordLink" checked> <span>Twitch-Link</span>
+          </label>
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkDiscordOffDays" checked> <span>Ruhetage</span>
+          </label>
+        </div>
+
+        <!-- TWITTER OPTIONS -->
+        <div class="platform-options-group" id="optsTwitter" style="display:none; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between; width:100%;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label class="social-chk-label">
+              <input type="checkbox" id="chkTwitterHashtags" checked> <span>Hashtags</span>
+            </label>
+            <span class="char-counter-pill" id="twitterCharCounter">0 / 280 Zeichen</span>
+          </div>
+          <a id="btnShareOnTwitter" class="btn btn-primary btn-xs" target="_blank" rel="noopener" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+            <i class="fa-brands fa-x-twitter"></i> <span>Direkt auf X posten</span>
+          </a>
+        </div>
+
+        <!-- INSTAGRAM OPTIONS -->
+        <div class="platform-options-group" id="optsInstagram" style="display:none; flex-wrap:wrap; align-items:center; gap:12px;">
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkInstaCta" checked> <span>Salon-Frage / Call-to-Action</span>
+          </label>
+          <label class="social-chk-label">
+            <input type="checkbox" id="chkInstaHashtags" checked> <span>Hashtag-Cloud</span>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- TEXT OUTPUT AREA -->
+      <div class="textarea-wrapper mt-2">
+        <textarea id="captionTextarea" rows="11" class="caption-textarea" placeholder="Text wird generiert..." spellcheck="false"></textarea>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="caption-footer mt-3" style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-secondary btn-sm" id="btnRegenerateCaption">
+          <i class="fa-solid fa-rotate"></i> <span>Neu generieren</span>
+        </button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" id="btnDismissSocialModal">Schließen</button>
+          <button class="btn btn-gold-glow btn-sm" id="btnCopyCaptionFromModal">
+            <i class="fa-solid fa-copy"></i> <span>In Zwischenablage kopieren</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWITCH HELIX & IGDB CONFIG MODAL -->
+  <div class="caption-modal-overlay" id="twitchConfigModal">
+    <div class="caption-modal-card twitch-modal-card">
+      <div class="caption-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-icon-badge" style="background:rgba(145,70,255,0.2); color:#a855f7; border-color:#a855f7;"><i class="fa-brands fa-twitch"></i></div>
+          <div>
+            <h3 style="font-size:17px; font-weight:800; color:#fff; margin:0;">Twitch Helix &amp; IGDB Live-Suche</h3>
+            <p style="font-size:12px; color:rgba(255,255,255,0.7); margin:2px 0 0 0;">Greife auf die gesamte offizielle Twitch-Datenbank zu und hole dir jedes Cover in High-Res.</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-outline" id="btnCloseTwitchModal" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- STATUS BANNER -->
+      <div class="twitch-status-box mt-3" id="twitchStatusBox">
+        <span class="twitch-status-dot" id="twitchStatusDot"></span>
+        <span class="twitch-status-text" id="twitchStatusText">Prüfe Verbindungsstatus...</span>
+      </div>
+
+      <!-- INSTRUCTIONS ACCORDION -->
+      <div class="twitch-guide-box mt-3">
+        <div style="font-weight:700; color:var(--gold-accent); font-size:12px; margin-bottom:6px;"><i class="fa-solid fa-circle-info"></i> In 2 Minuten eingerichtet (völlig kostenlos):</div>
+        <ol style="margin:0; padding-left:18px; font-size:11.5px; color:#cbd5e1; line-height:1.6;">
+          <li>Öffne die <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noopener" style="color:var(--gold-bright); text-decoration:underline;">Twitch Developer Console</a> und melde dich an.</li>
+          <li>Klicke auf <strong>„Anwendung registrieren“</strong> (Name: z. B. <code>DoppelXP-Planer</code>, OAuth-Umleitungs-URL: <code>http://localhost</code>).</li>
+          <li>Kopiere die angezeigte <strong>Client-ID</strong> und trage sie unten ein (bereits für dich hinterlegt!).</li>
+          <li>Klicke direkt über dem 2. Feld auf den Button <strong>„Token per 1-Klick anfordern“</strong>, bei Twitch auf <strong>„Autorisieren“</strong> und füge die Browser-Adresse unten ein.</li>
+        </ol>
+      </div>
+
+      <!-- CREDENTIALS INPUT FORM -->
+      <div class="form-group mt-3">
+        <label style="font-size:12px; font-weight:700;"><i class="fa-solid fa-key"></i> Twitch Client-ID</label>
+        <input type="text" id="inpTwitchClientId" value="1t17p4t715fhm7x11n183zdc7q8dz7" placeholder="z. B. gp762nvuoqcoxypju6c569th9wz7q5..." autocomplete="off" spellcheck="false" style="font-family:monospace; font-size:12px;">
+      </div>
+
+      <div class="form-group mt-2">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <label style="font-size:12px; font-weight:700; margin:0;"><i class="fa-solid fa-shield-halved"></i> OAuth Access Token</label>
+          <button type="button" class="btn btn-xs btn-twitch-search-inline" id="btnGetTwitchTokenNow" title="Öffnet Twitch mit deiner Client-ID für das Token">
+            <i class="fa-brands fa-twitch"></i> Token per 1-Klick anfordern
+          </button>
+        </div>
+        <input type="text" id="inpTwitchToken" placeholder="Token (oder ganze Browser-URL) hier einfügen..." autocomplete="off" spellcheck="false" style="font-family:monospace; font-size:12px;">
+        <span style="font-size:10.5px; color:#94a3b8; display:block; margin-top:4px;">Tipp: Du kannst auch einfach die komplette Browser-Adresse einfügen – der Token wird automatisch erkannt!</span>
+      </div>
+
+      <!-- FOOTER ACTIONS -->
+      <div class="caption-footer mt-3" style="display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-outline btn-sm btn-danger-ghost" id="btnDisconnectTwitch">
+          <i class="fa-solid fa-trash-can"></i> <span>Trennen</span>
+        </button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="btnTestTwitch">
+            <i class="fa-solid fa-satellite-dish"></i> <span>Verbindung testen</span>
+          </button>
+          <button class="btn btn-gold-glow btn-sm" id="btnSaveTwitch">
+            <i class="fa-solid fa-floppy-disk"></i> <span>Speichern</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME & COVER BROWSER MODAL (TWITCH HELIX + OFFLINE KATALOG) -->
+  <div class="caption-modal-overlay" id="gameSearchModal">
+    <div class="caption-modal-card game-search-modal-card">
+      <div class="caption-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="modal-icon-badge" style="background:rgba(212,175,55,0.15); color:var(--gold-accent); border-color:var(--gold-accent);"><i class="fa-solid fa-gamepad"></i></div>
+          <div>
+            <h3 style="font-size:17px; font-weight:800; color:#fff; margin:0;" id="gameSearchModalHeading">Cover-Auswahl &amp; Twitch Live-Suche</h3>
+            <p style="font-size:12px; color:rgba(255,255,255,0.7); margin:2px 0 0 0;" id="gameSearchModalSub">Wähle ein offizielles Cover für den ausgewählten Tag</p>
+          </div>
+        </div>
+        <button class="btn-xs btn-outline" id="btnCloseGameSearchModal" title="Schließen"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- SEARCH BAR -->
+      <div class="game-search-bar mt-3">
+        <i class="fa-solid fa-magnifying-glass search-bar-icon"></i>
+        <input type="text" id="inpModalGameSearch" class="game-modal-search-input" placeholder="Spiel suchen (z. B. ARC Raiders, Red Dead, GTA, Darts, Valorant...)" autocomplete="off">
+        <button class="btn-xs btn-outline" id="btnClearModalGameSearch" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <!-- FILTER TABS -->
+      <div class="game-filter-pills mt-2">
+        <button class="filter-pill active" data-filter="all">Alle</button>
+        <button class="filter-pill" data-filter="salon">⚜️ Salon Spezial</button>
+        <button class="filter-pill" data-filter="twitch"><i class="fa-brands fa-twitch"></i> Twitch Live</button>
+        <button class="filter-pill" data-filter="top">Beliebte Games</button>
+      </div>
+
+      <!-- RESULTS GRID -->
+      <div class="game-results-grid mt-3" id="gameResultsGrid">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <div class="caption-footer mt-3" style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:11.5px; color:#cbd5e1;" id="gameResultsCount">Lade Spiele...</span>
+        <button class="btn btn-outline btn-sm" id="btnDismissGameSearchModal">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM ACTION BAR (Screens <= 900px) -->
+  <div class="mobile-bottom-bar" id="mobileBottomBar" role="toolbar" aria-label="Schnell-Export">
+    <button class="mobile-action-btn" id="mBtnCaption" type="button" title="Post-Text für Discord, Twitter &amp; Instagram">
+      <i class="fa-solid fa-file-lines"></i>
+      <span>Text</span>
+    </button>
+    <button class="mobile-action-btn" id="mBtnCopy" type="button" title="Grafik kopieren oder teilen">
+      <i class="fa-regular fa-copy"></i>
+      <span>Kopieren</span>
+    </button>
+    <button class="mobile-action-btn mobile-action-primary" id="mBtnDownloadImg" type="button" title="Als hochauflösendes PNG speichern">
+      <i class="fa-solid fa-download"></i>
+      <span>PNG</span>
+    </button>
+    <button class="mobile-action-btn mobile-action-video" id="mBtnDownloadVid" type="button" title="15 Sekunden Goldstaub-Video exportieren">
+      <i class="fa-solid fa-film"></i>
+      <span>15s MP4</span>
+    </button>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-wrapper" id="toastWrapper"></div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

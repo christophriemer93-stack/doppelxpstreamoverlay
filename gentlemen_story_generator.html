@@ -904,6 +904,54 @@
         font-size: 11.5px;
       }
     }
+
+    .video-box {
+      margin-top: 9px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: rgba(5, 11, 6, 0.78);
+      border: 1px solid rgba(200, 168, 75, 0.35);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .video-box.active { display: flex; }
+    .video-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--gold-hi);
+      font-weight: 700;
+    }
+    .video-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      border: 1px solid rgba(200, 168, 75, 0.3);
+    }
+    .video-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #c8a84b, #f0d57e);
+      transition: width 0.12s linear;
+    }
+    .save-modal-img-wrap video {
+      max-height: 56dvh;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #000;
+    }
+    .btn.video-export-btn {
+      background: linear-gradient(135deg, #f0d57e, #c8a84b);
+      color: #071008;
+      border-color: #f6e39b;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -917,6 +965,9 @@
         <span class="sync-dot"></span>
         <span id="headerSyncLabel">Cloud Sync</span>
       </button>
+      <a href="gentlemen_podcast_stories.html" class="brand-link desktop-only" title="Zum Podcast Video-Story Tool (wie to Stories)">
+        <i class="fa-solid fa-podcast"></i> Podcast To-Stories
+      </a>
       <div class="brand-title-wrap">
         <h1>DOPPEL XP &middot; STORY</h1>
         <div class="brand-sub">Minimal Editorial Instagram Story &middot; 1080 &times; 1920 px</div>
@@ -945,8 +996,11 @@
       <button class="btn gold mobile-only" id="btnMobileShare" onclick="shareOrSaveMobile()" title="Direkt an Instagram / Fotos teilen">
         <i class="fa-solid fa-share-nodes"></i> Teilen
       </button>
+      <button class="btn video-export-btn" id="btnExportVideo" onclick="exportStoryVideo()" style="display:none;" title="1080×1920 Video mit Text, Filter &amp; Ton aufnehmen">
+        <i class="fa-solid fa-film"></i> <span>Video Export</span>
+      </button>
       <button class="btn gold" id="btnExportStory" onclick="exportStoryImage()" title="1080×1920 Grafik speichern">
-        <i class="fa-solid fa-download"></i> <span class="desktop-only">1080&times;1920 Exportieren</span>
+        <i class="fa-solid fa-download"></i> <span class="desktop-only" id="btnExportStoryLabel">1080&times;1920 Exportieren</span>
       </button>
     </div>
   </header>
@@ -966,24 +1020,64 @@
       </div>
 
       <div class="controls-scroll">
-        <!-- KARTE A: BILD -->
+        <!-- KARTE A: BILD ODER VIDEO -->
         <section class="section-card" data-mob-tab="photo">
           <div class="section-title">
-            <span><i class="fa-regular fa-image"></i> Hintergrund-Foto</span>
+            <span><i class="fa-solid fa-photo-film"></i> Hintergrund-Foto / Video</span>
             <div style="display:flex; gap:5px;">
               <button class="btn small" onclick="resetPhotoFraming()" title="Zoom &amp; Position zurücksetzen">Reset</button>
-              <button class="btn small" onclick="clearPhotoToDark()" title="Foto entfernen (nur Manor Dark)">Ohne Foto</button>
+              <button class="btn small" onclick="clearPhotoToDark()" title="Medium entfernen (nur Manor Dark)">Entfernen</button>
             </div>
           </div>
 
           <label class="dropzone" id="photoDropzone">
-            <input type="file" id="photoInput" accept="image/*">
-            <strong>Foto auswählen oder hierher ziehen</strong>
-            <small>Galerie / Dateien · Wird automatisch zwischen Geräten gesynct</small>
+            <input type="file" id="photoInput" accept="image/*,video/*">
+            <strong>Foto oder Video auswählen / hierher ziehen</strong>
+            <small>JPG, PNG, MP4, MOV, WebM &middot; Zoom, Filter &amp; Text funktionieren auf beidem</small>
           </label>
 
+          <video id="bgVideoEl" playsinline muted loop preload="auto" style="display:none;"></video>
+
+          <div class="video-box" id="videoControlsBox">
+            <div class="video-meta-row">
+              <span><i class="fa-solid fa-film"></i> <span id="videoNameLabel">Video geladen</span></span>
+              <span id="videoTimeLabel" style="font-variant-numeric:tabular-nums;">0.0s / 0.0s</span>
+            </div>
+            <div class="row-2" style="margin-top:0;">
+              <button class="btn small" type="button" id="btnVideoPlayToggle" onclick="toggleVideoPlay()">
+                <i class="fa-solid fa-pause"></i> Pause
+              </button>
+              <button class="btn small" type="button" id="btnVideoMuteToggle" onclick="toggleVideoPreviewMute()">
+                <i class="fa-solid fa-volume-xmark"></i> Vorschau Stumm
+              </button>
+            </div>
+            <div class="field" style="margin-top:2px;">
+              <label>Clip-Position / Start-Frame <span id="videoSeekVal">0.0s</span></label>
+              <input type="range" id="videoSeekInput" min="0" max="10" step="0.05" value="0">
+            </div>
+            <div class="row-2" style="margin-top:0;">
+              <div class="field" style="margin-top:0;">
+                <label>Start ab (Sek.)</label>
+                <input type="text" id="videoTrimStartInput" value="0" oninput="onVideoTrimChange()">
+              </div>
+              <div class="field" style="margin-top:0;">
+                <label>Export-Dauer</label>
+                <select class="ctrl-select" id="videoExportDurSelect" onchange="onVideoTrimChange()">
+                  <option value="full">Ganze Clip-Länge (max 60s)</option>
+                  <option value="15" selected>Max 15 Sek. (IG Story)</option>
+                  <option value="10">Max 10 Sek.</option>
+                  <option value="6">Max 6 Sek.</option>
+                </select>
+              </div>
+            </div>
+            <label class="toggle-pill" style="justify-content:center; margin-top:2px;">
+              <input type="checkbox" id="chkVideoExportAudio" checked>
+              <span>Original Video-Ton im Export mit aufnehmen</span>
+            </label>
+          </div>
+
           <div class="field">
-            <label>Bild-Zoom <span id="zoomValLabel">100%</span></label>
+            <label>Medium-Zoom <span id="zoomValLabel">100%</span></label>
             <input type="range" id="photoZoomInput" min="65" max="220" value="100" oninput="onControlChange()">
           </div>
 
@@ -1219,25 +1313,41 @@ im Salon.</textarea>
       </div>
 
       <div class="stage-caption">
-        <strong>1080 &times; 1920 px (9:16)</strong> &middot; Foto schieben &amp; zoomen &middot; <strong>Automatischer Cloud-Sync mit Foto zwischen PC &amp; Handy</strong>
+        <strong>1080 &times; 1920 px (9:16)</strong> &middot; Foto oder Video schieben &amp; zoomen &middot; <strong>Automatischer Cloud-Sync mit Foto zwischen PC &amp; Handy</strong>
       </div>
     </section>
   </main>
 
-  <!-- MOBILE SAVE / GALLERY SHEET -->
+  <!-- MOBILE SAVE / GALLERY SHEET (BILD ODER VIDEO) -->
   <div class="save-modal-backdrop" id="saveSheetModal" onclick="if(event.target===this) closeSaveSheet()">
     <div class="save-modal-card">
-      <div class="save-modal-title">FERTIGE STORY (1080 &times; 1920 PX)</div>
-      <div class="save-modal-hint">
+      <div class="save-modal-title" id="saveSheetTitle">FERTIGE STORY (1080 &times; 1920 PX)</div>
+      <div class="save-modal-hint" id="saveSheetHint">
         <strong>Auf dem Handy:</strong> Bild unten kurz gedr&uuml;ckt halten &rarr; <em>&bdquo;In Fotos speichern&ldquo;</em> oder <em>&bdquo;Bild herunterladen&ldquo;</em>, danach direkt in Instagram Story hochladen.
       </div>
       <div class="save-modal-img-wrap">
         <img id="saveSheetPreviewImg" alt="Exportierte Instagram Story">
+        <video id="saveSheetPreviewVideo" controls playsinline loop style="display:none;"></video>
       </div>
       <div class="row-2" style="margin-top:2px;">
         <button class="btn" onclick="closeSaveSheet()">Schlie&szlig;en</button>
-        <button class="btn gold" onclick="shareOrSaveMobile(true)"><i class="fa-solid fa-share-nodes"></i> Teilen</button>
+        <button class="btn gold" onclick="shareOrSaveMobile(true)"><i class="fa-solid fa-share-nodes"></i> Teilen / Sichern</button>
       </div>
+    </div>
+  </div>
+
+  <!-- VIDEO RECORDING MODAL -->
+  <div class="save-modal-backdrop" id="videoRecModal">
+    <div class="save-modal-card">
+      <div class="save-modal-title">1080 &times; 1920 VIDEO WIRD AUFGENOMMEN</div>
+      <div class="save-modal-hint" id="videoRecDesc">
+        Nehme Video inkl. Editorial-Filter, Abdunklung &amp; Typografie auf &hellip;
+      </div>
+      <div class="video-progress-track">
+        <div class="video-progress-fill" id="videoRecProgressBar"></div>
+      </div>
+      <div id="videoRecLabel" style="font-size:12px; font-weight:700; color:var(--gold-hi);">0%</div>
+      <button class="btn" type="button" onclick="cancelVideoRecording()">Abbrechen</button>
     </div>
   </div>
 
@@ -1330,6 +1440,20 @@ im Salon.</textarea>
     let DEVICE_LABEL = detectDeviceLabel();
     let activeImage = null;
     let activeImageDataUrl = '';
+    let activeVideoReady = false;
+    let activeVideoObjectUrl = '';
+    let activeVideoFileName = '';
+    let videoTrimStart = 0;
+    let videoPreviewMuted = true;
+    let videoRafId = 0;
+    let isExportingVideo = false;
+    let cancelVideoRecord = false;
+    let videoAudioCtx = null;
+    let videoAudioSource = null;
+    let videoPreviewGain = null;
+    let videoRecGain = null;
+    let videoAudioDest = null;
+    let lastSheetMedia = null;
     let loadedImageId = '';
     let lastCloudMeta = null;
     let pushDebounceTimer = null;
@@ -1553,7 +1677,7 @@ im Salon.</textarea>
         textZone: state.textZone,
         textAlign: state.textAlign,
         accentMode: state.accentMode,
-        photoMode: state.photoMode,
+        photoMode: state.photoMode === 'video' ? 'dark_backdrop' : state.photoMode,
         photoZoom: state.photoZoom,
         photoOffsetX: state.photoOffsetX,
         photoOffsetY: state.photoOffsetY,
@@ -1747,7 +1871,14 @@ im Salon.</textarea>
         }
 
         Object.assign(state, doc);
-        state.photoMode = activeImage ? 'image' : 'dark_backdrop';
+        if (activeImage && targetImgId) {
+          releaseActiveVideo();
+          state.photoMode = 'image';
+        } else if (activeVideoReady) {
+          state.photoMode = 'video';
+        } else {
+          state.photoMode = 'dark_backdrop';
+        }
         saveLocalStateOnly();
         syncUiFromState();
         renderStoryCanvas();
@@ -1786,6 +1917,7 @@ im Salon.</textarea>
       activeSyncSlot = slotKey;
       try { localStorage.setItem(SYNC_SLOT_KEY, slotKey); } catch (e) {}
 
+      releaseActiveVideo();
       activeImage = null;
       activeImageDataUrl = '';
       loadedImageId = '';
@@ -1861,7 +1993,144 @@ im Salon.</textarea>
       if (inp) inp.click();
     }
 
+    function getBgVideoEl() {
+      return document.getElementById('bgVideoEl');
+    }
+
+    function stopVideoLoop() {
+      if (videoRafId) {
+        cancelAnimationFrame(videoRafId);
+        videoRafId = 0;
+      }
+    }
+
+    function getVideoClipWindow() {
+      const vid = getBgVideoEl();
+      const totalDur = (vid && Number.isFinite(vid.duration) && vid.duration > 0) ? vid.duration : 15;
+      const start = Math.max(0, Math.min(Math.max(0, totalDur - 0.5), Number(document.getElementById('videoTrimStartInput')?.value) || 0));
+      const mode = document.getElementById('videoExportDurSelect')?.value || '15';
+      const maxLen = mode === 'full' ? 60 : (Number(mode) || 15);
+      const dur = Math.max(1, Math.min(maxLen, totalDur - start));
+      return { totalDur, start, dur, end: Math.min(totalDur, start + dur) };
+    }
+
+    function updateVideoUiState() {
+      const hasVid = state.photoMode === 'video' && activeVideoReady;
+      const box = document.getElementById('videoControlsBox');
+      const btnVidExp = document.getElementById('btnExportVideo');
+      const lblImgExp = document.getElementById('btnExportStoryLabel');
+      const btnPlay = document.getElementById('btnVideoPlayToggle');
+      const btnMute = document.getElementById('btnVideoMuteToggle');
+      const seekEl = document.getElementById('videoSeekInput');
+      const timeEl = document.getElementById('videoTimeLabel');
+      const vid = getBgVideoEl();
+
+      if (box) box.classList.toggle('active', hasVid);
+      if (btnVidExp) btnVidExp.style.display = hasVid ? 'inline-flex' : 'none';
+      if (lblImgExp) lblImgExp.innerHTML = hasVid ? 'Standbild PNG' : '1080&times;1920 Exportieren';
+
+      if (hasVid && vid) {
+        const dur = Number.isFinite(vid.duration) ? vid.duration : 0;
+        const cur = Number.isFinite(vid.currentTime) ? vid.currentTime : 0;
+        if (seekEl && dur > 0) {
+          seekEl.max = dur.toFixed(2);
+          seekEl.value = cur.toFixed(2);
+        }
+        const seekLbl = document.getElementById('videoSeekVal');
+        if (seekLbl) seekLbl.innerText = cur.toFixed(1) + 's';
+        if (timeEl) timeEl.innerText = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
+        if (btnPlay) {
+          btnPlay.innerHTML = vid.paused
+            ? '<i class="fa-solid fa-play"></i> Abspielen'
+            : '<i class="fa-solid fa-pause"></i> Pause';
+        }
+        if (btnMute) {
+          btnMute.innerHTML = videoPreviewMuted
+            ? '<i class="fa-solid fa-volume-xmark"></i> Vorschau Stumm'
+            : '<i class="fa-solid fa-volume-high"></i> Ton An';
+        }
+      }
+    }
+
+    function startVideoLoop() {
+      stopVideoLoop();
+      const step = () => {
+        const vid = getBgVideoEl();
+        if (state.photoMode !== 'video' || !activeVideoReady || !vid) {
+          videoRafId = 0;
+          return;
+        }
+        if (!isExportingVideo && !vid.paused) {
+          const w = getVideoClipWindow();
+          if (vid.currentTime >= w.end - 0.03) {
+            vid.currentTime = w.start;
+          }
+        }
+        if (vid.readyState >= 2) {
+          renderStoryCanvas();
+          if (!vid.paused) updateVideoUiState();
+        }
+        videoRafId = requestAnimationFrame(step);
+      };
+      videoRafId = requestAnimationFrame(step);
+    }
+
+    function toggleVideoPlay() {
+      const vid = getBgVideoEl();
+      if (!vid || !activeVideoReady) return;
+      if (vid.paused) {
+        vid.play().catch(() => {});
+        startVideoLoop();
+      } else {
+        vid.pause();
+        renderStoryCanvas();
+      }
+      updateVideoUiState();
+    }
+
+    function toggleVideoPreviewMute() {
+      const vid = getBgVideoEl();
+      if (!vid) return;
+      videoPreviewMuted = !videoPreviewMuted;
+      if (videoAudioSource && videoPreviewGain) {
+        videoPreviewGain.gain.value = videoPreviewMuted ? 0 : 1;
+        vid.muted = false;
+      } else {
+        vid.muted = videoPreviewMuted;
+      }
+      updateVideoUiState();
+    }
+
+    function onVideoTrimChange() {
+      const vid = getBgVideoEl();
+      if (!vid || !activeVideoReady) return;
+      const w = getVideoClipWindow();
+      videoTrimStart = w.start;
+      if (vid.currentTime < w.start || vid.currentTime > w.end) {
+        vid.currentTime = w.start;
+      }
+      updateVideoUiState();
+    }
+
+    function releaseActiveVideo() {
+      stopVideoLoop();
+      const vid = getBgVideoEl();
+      if (vid) {
+        try { vid.pause(); } catch (e) {}
+        vid.removeAttribute('src');
+        try { vid.load(); } catch (e) {}
+      }
+      if (activeVideoObjectUrl) {
+        try { URL.revokeObjectURL(activeVideoObjectUrl); } catch (e) {}
+        activeVideoObjectUrl = '';
+      }
+      activeVideoReady = false;
+      activeVideoFileName = '';
+      updateVideoUiState();
+    }
+
     function clearPhotoToDark() {
+      releaseActiveVideo();
       activeImage = null;
       activeImageDataUrl = '';
       loadedImageId = '';
@@ -1875,13 +2144,79 @@ im Salon.</textarea>
       if (inp) inp.value = '';
       idbDeleteImage('slot_' + activeSyncSlot);
       syncUiFromState();
+      updateVideoUiState();
       renderStoryCanvas();
       saveState(true);
-      showToast('Foto entfernt – sauberer Manor Dark Hintergrund aktiv.');
+      showToast('Medium entfernt – sauberer Manor Dark Hintergrund aktiv.');
+    }
+
+    function handleMediaFile(file) {
+      if (!file) return;
+      if (file.type.startsWith('video/')) {
+        handleVideoFile(file);
+        return;
+      }
+      if (file.type.startsWith('image/')) {
+        handleImageFile(file);
+      }
+    }
+
+    function handleVideoFile(file) {
+      const vid = getBgVideoEl();
+      if (!vid) return;
+
+      releaseActiveVideo();
+      activeImage = null;
+      activeImageDataUrl = '';
+      loadedImageId = '';
+      state.imageId = '';
+
+      const objUrl = URL.createObjectURL(file);
+      activeVideoObjectUrl = objUrl;
+      activeVideoFileName = file.name || 'Video';
+
+      const onMeta = () => {
+        vid.removeEventListener('loadeddata', onMeta);
+        activeVideoReady = true;
+        state.photoMode = 'video';
+        state.photoZoom = 100;
+        state.photoOffsetX = 0;
+        state.photoOffsetY = 0;
+        state.updatedAt = Date.now();
+
+        if (videoAudioSource && videoPreviewGain) {
+          vid.muted = false;
+          videoPreviewGain.gain.value = videoPreviewMuted ? 0 : 1;
+        } else {
+          vid.muted = videoPreviewMuted;
+        }
+        vid.currentTime = 0;
+        vid.play().catch(() => {});
+
+        const nameEl = document.getElementById('videoNameLabel');
+        if (nameEl) nameEl.innerText = activeVideoFileName.slice(0, 22);
+        const trimInp = document.getElementById('videoTrimStartInput');
+        if (trimInp) trimInp.value = '0';
+
+        syncUiFromState();
+        updateVideoUiState();
+        startVideoLoop();
+        renderStoryCanvas();
+        showToast(`Video geladen (${Math.round(vid.duration || 0)}s) – klicke „Video Export“ für 1080×1920!`);
+      };
+
+      vid.onerror = () => {
+        releaseActiveVideo();
+        showToast('Video-Format wird von diesem Browser leider nicht unterstützt.');
+      };
+      vid.addEventListener('loadeddata', onMeta, { once: true });
+      vid.src = objUrl;
+      try { vid.load(); } catch (e) {}
     }
 
     function handleImageFile(file) {
       if (!file || !file.type.startsWith('image/')) return;
+      releaseActiveVideo();
       const reader = new FileReader();
       reader.onload = (ev) => {
         const im = new Image();
@@ -1907,6 +2242,7 @@ im Salon.</textarea>
           });
 
           syncUiFromState();
+          updateVideoUiState();
           renderStoryCanvas();
           saveState(true);
           showToast('Foto geladen & in Cloud synchronisiert!');
@@ -1923,9 +2259,20 @@ im Salon.</textarea>
     function setupInteractions() {
       const dz = document.getElementById('photoDropzone');
       const fileInp = document.getElementById('photoInput');
+      const seekInp = document.getElementById('videoSeekInput');
+
+      if (seekInp) {
+        seekInp.addEventListener('input', (e) => {
+          const vid = getBgVideoEl();
+          if (!vid || !activeVideoReady) return;
+          vid.currentTime = Number(e.target.value) || 0;
+          renderStoryCanvas();
+          updateVideoUiState();
+        });
+      }
 
       fileInp.addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) handleImageFile(e.target.files[0]);
+        if (e.target.files && e.target.files[0]) handleMediaFile(e.target.files[0]);
       });
 
       ['dragenter', 'dragover'].forEach(evt => {
@@ -1936,15 +2283,15 @@ im Salon.</textarea>
       });
       dz.addEventListener('drop', (e) => {
         const f = e.dataTransfer?.files?.[0];
-        if (f) handleImageFile(f);
+        if (f) handleMediaFile(f);
       });
 
       window.addEventListener('paste', (e) => {
         const items = e.clipboardData?.items;
         if (!items) return;
         for (const item of items) {
-          if (item.type.startsWith('image/')) {
-            handleImageFile(item.getAsFile());
+          if (item.type.startsWith('image/') || item.type.startsWith('video/')) {
+            handleMediaFile(item.getAsFile());
             break;
           }
         }
@@ -2394,9 +2741,20 @@ im Salon.</textarea>
       }
     }
 
+    function getActiveBgMedia() {
+      const vid = getBgVideoEl();
+      if (state.photoMode === 'video' && activeVideoReady && vid && vid.readyState >= 2) {
+        return vid;
+      }
+      if (state.photoMode === 'image' && activeImage) {
+        return activeImage;
+      }
+      return null;
+    }
+
     function drawCoverImage(img, targetX, targetY, targetW, targetH, zoomPct, offX, offY) {
-      const iw = img.naturalWidth || img.width || 1080;
-      const ih = img.naturalHeight || img.height || 1920;
+      const iw = img.videoWidth || img.naturalWidth || img.width || 1080;
+      const ih = img.videoHeight || img.naturalHeight || img.height || 1920;
       const scaleCover = Math.max(targetW / iw, targetH / ih) * (zoomPct / 100);
       const drawW = iw * scaleCover;
       const drawH = ih * scaleCover;
@@ -2530,10 +2888,11 @@ im Salon.</textarea>
     }
 
     function renderFullBleedBackground() {
-      if (state.photoMode === 'image' && activeImage) {
+      const bgMedia = getActiveBgMedia();
+      if (bgMedia) {
         ctx.save();
         ctx.filter = getCanvasFilterString();
-        drawCoverImage(activeImage, 0, 0, STORY_W, STORY_H, state.photoZoom, state.photoOffsetX, state.photoOffsetY);
+        drawCoverImage(bgMedia, 0, 0, STORY_W, STORY_H, state.photoZoom, state.photoOffsetX, state.photoOffsetY);
         ctx.restore();
 
         if (state.photoFilter === 'manor') {
@@ -2607,9 +2966,10 @@ im Salon.</textarea>
       ctx.save();
       drawRoundedRectPath(cardX, cardY, cardW, cardH, 16);
       ctx.clip();
-      if (state.photoMode === 'image' && activeImage) {
+      const cardMedia = getActiveBgMedia();
+      if (cardMedia) {
         ctx.filter = getCanvasFilterString();
-        drawCoverImage(activeImage, cardX, cardY, cardW, cardH, state.photoZoom, state.photoOffsetX, state.photoOffsetY);
+        drawCoverImage(cardMedia, cardX, cardY, cardW, cardH, state.photoZoom, state.photoOffsetX, state.photoOffsetY);
         ctx.filter = 'none';
       } else {
         const innerSpot = ctx.createRadialGradient(STORY_W / 2, cardY + cardH * 0.45, 30, STORY_W / 2, cardY + cardH * 0.45, 580);
@@ -2775,16 +3135,227 @@ im Salon.</textarea>
       return { blob, mime, filename };
     }
 
-    function openSaveSheetWithUrl(dataOrBlobUrl) {
+    function openSaveSheetWithUrl(dataOrBlobUrl, mediaObj = null) {
       const modal = document.getElementById('saveSheetModal');
       const img = document.getElementById('saveSheetPreviewImg');
-      if (img) img.src = dataOrBlobUrl;
+      const vid = document.getElementById('saveSheetPreviewVideo');
+      const title = document.getElementById('saveSheetTitle');
+      const hint = document.getElementById('saveSheetHint');
+      lastSheetMedia = mediaObj;
+
+      if (mediaObj && mediaObj.isVideo) {
+        if (img) img.style.display = 'none';
+        if (vid) {
+          vid.src = dataOrBlobUrl;
+          vid.style.display = 'block';
+          vid.play().catch(() => {});
+        }
+        if (title) title.innerText = 'FERTIGES STORY VIDEO (1080 × 1920 PX)';
+        if (hint) hint.innerHTML = '<strong>Video bereit:</strong> Unten auf <em>Teilen / Sichern</em> tippen oder direkt im Video-Player speichern.';
+      } else {
+        if (vid) {
+          try { vid.pause(); } catch (e) {}
+          vid.removeAttribute('src');
+          vid.style.display = 'none';
+        }
+        if (img) {
+          img.style.display = 'block';
+          img.src = dataOrBlobUrl;
+        }
+        if (title) title.innerText = 'FERTIGE STORY (1080 × 1920 PX)';
+        if (hint) hint.innerHTML = '<strong>Auf dem Handy:</strong> Bild unten kurz gedr&uuml;ckt halten &rarr; <em>&bdquo;In Fotos speichern&ldquo;</em> oder <em>&bdquo;Bild herunterladen&ldquo;</em>, danach direkt in Instagram Story hochladen.';
+      }
       if (modal) modal.classList.add('active');
     }
 
     function closeSaveSheet() {
       const modal = document.getElementById('saveSheetModal');
+      const vid = document.getElementById('saveSheetPreviewVideo');
+      if (vid) { try { vid.pause(); } catch (e) {} }
       if (modal) modal.classList.remove('active');
+    }
+
+    function pickVideoMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const list = [
+        'video/mp4;codecs="avc1.42E01E,mp4a.40.2"',
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      for (const m of list) {
+        try { if (MediaRecorder.isTypeSupported(m)) return m; } catch (e) {}
+      }
+      return '';
+    }
+
+    function ensureVideoAudioPipeline(vid, withAudio) {
+      if (!withAudio) return null;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!videoAudioCtx) {
+        videoAudioCtx = new AC();
+      }
+      if (videoAudioCtx.state === 'suspended') {
+        videoAudioCtx.resume().catch(() => {});
+      }
+      if (!videoAudioSource) {
+        videoAudioSource = videoAudioCtx.createMediaElementSource(vid);
+        videoPreviewGain = videoAudioCtx.createGain();
+        videoRecGain = videoAudioCtx.createGain();
+        videoAudioDest = videoAudioCtx.createMediaStreamDestination();
+        videoAudioSource.connect(videoPreviewGain);
+        videoPreviewGain.connect(videoAudioCtx.destination);
+        videoAudioSource.connect(videoRecGain);
+        videoRecGain.connect(videoAudioDest);
+      }
+      videoPreviewGain.gain.value = videoPreviewMuted ? 0 : 0.35;
+      videoRecGain.gain.value = 1.0;
+      vid.muted = false;
+      return videoAudioDest.stream;
+    }
+
+    function waitSeek(vid, sec) {
+      return new Promise((resolve) => {
+        let done = false;
+        const fin = () => {
+          if (done) return;
+          done = true;
+          vid.removeEventListener('seeked', fin);
+          resolve();
+        };
+        vid.addEventListener('seeked', fin);
+        vid.currentTime = Math.max(0, sec);
+        setTimeout(fin, 1200);
+      });
+    }
+
+    function cancelVideoRecording() {
+      cancelVideoRecord = true;
+    }
+
+    async function exportStoryVideo() {
+      const vid = getBgVideoEl();
+      if (!vid || !activeVideoReady || state.photoMode !== 'video') {
+        showToast('Bitte zuerst ein Video als Hintergrund auswählen.');
+        return;
+      }
+      const mime = pickVideoMime();
+      if (!mime) {
+        showToast('Dieser Browser unterstützt leider keinen Canvas-Video-Export.');
+        return;
+      }
+
+      await ensureFontsLoaded();
+      const clip = getVideoClipWindow();
+      const wantAudio = Boolean(document.getElementById('chkVideoExportAudio')?.checked);
+
+      const recModal = document.getElementById('videoRecModal');
+      const recBar = document.getElementById('videoRecProgressBar');
+      const recLbl = document.getElementById('videoRecLabel');
+      const btnExp = document.getElementById('btnExportVideo');
+      if (btnExp) btnExp.disabled = true;
+
+      isExportingVideo = true;
+      cancelVideoRecord = false;
+      if (recBar) recBar.style.width = '0%';
+      if (recLbl) recLbl.innerText = `0% (${Math.round(clip.dur)}s)`;
+      if (recModal) recModal.classList.add('active');
+
+      const prevLoop = vid.loop;
+      try {
+        let audioStream = null;
+        try {
+          audioStream = ensureVideoAudioPipeline(vid, wantAudio);
+        } catch (e) {
+          audioStream = null;
+        }
+        if (!audioStream) {
+          vid.muted = true;
+        }
+
+        vid.pause();
+        vid.loop = true;
+        await waitSeek(vid, clip.start);
+        renderStoryCanvas();
+
+        const stream = canvas.captureStream(30);
+        if (audioStream) {
+          audioStream.getAudioTracks().forEach(t => stream.addTrack(t));
+        }
+
+        const recorder = new MediaRecorder(stream, {
+          mimeType: mime,
+          videoBitsPerSecond: 6500000
+        });
+        const chunks = [];
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const recDone = new Promise((resolve) => {
+          recorder.onstop = () => {
+            const finalMime = recorder.mimeType || mime;
+            resolve(new Blob(chunks, { type: finalMime }));
+          };
+        });
+
+        await vid.play().catch(() => {});
+        recorder.start(250);
+
+        const t0 = performance.now();
+        const durMs = clip.dur * 1000;
+        while (!cancelVideoRecord) {
+          const elapsed = performance.now() - t0;
+          renderStoryCanvas();
+          const pct = Math.min(100, (elapsed / durMs) * 100);
+          if (recBar) recBar.style.width = pct.toFixed(1) + '%';
+          if (recLbl) recLbl.innerText = `${Math.round(pct)}% (${Math.max(0, Math.ceil((durMs - elapsed) / 1000))}s verbleibend)`;
+          if (elapsed >= durMs) break;
+          await new Promise(r => setTimeout(r, 33));
+        }
+
+        if (recorder.state !== 'inactive') recorder.stop();
+        const blob = await recDone;
+
+        if (!cancelVideoRecord && blob && blob.size > 0) {
+          const outMime = blob.type || mime;
+          const ext = outMime.includes('mp4') ? 'mp4' : 'webm';
+          const dateStr = new Date().toISOString().slice(0, 10);
+          const filename = `DoppelXP_IG_Story_${dateStr}.${ext}`;
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          openSaveSheetWithUrl(url, { blob, mime: outMime, filename, isVideo: true });
+          showToast(`Video fertig (${Math.round(blob.size / 1024)} KB · .${ext.toUpperCase()})!`);
+        } else {
+          showToast('Video-Aufnahme abgebrochen.');
+        }
+      } catch (err) {
+        console.error('Video Export Fehler:', err);
+        showToast('Video-Export fehlgeschlagen: ' + err.message);
+      } finally {
+        isExportingVideo = false;
+        vid.loop = prevLoop;
+        if (videoAudioSource && videoPreviewGain) {
+          videoPreviewGain.gain.value = videoPreviewMuted ? 0 : 1;
+          if (videoRecGain) videoRecGain.gain.value = 0;
+          vid.muted = false;
+        } else {
+          vid.muted = videoPreviewMuted;
+        }
+        if (recModal) recModal.classList.remove('active');
+        if (btnExp) btnExp.disabled = false;
+        updateVideoUiState();
+      }
     }
 
     async function exportStoryImage() {
@@ -2831,6 +3402,27 @@ im Salon.</textarea>
 
     async function shareOrSaveMobile(fromSheet = false) {
       try {
+        if (fromSheet && lastSheetMedia && lastSheetMedia.isVideo && lastSheetMedia.blob) {
+          const vFile = new File([lastSheetMedia.blob], lastSheetMedia.filename, { type: lastSheetMedia.mime });
+          if (navigator.canShare && navigator.canShare({ files: [vFile] })) {
+            await navigator.share({ files: [vFile], title: 'Doppel XP Instagram Story Video' });
+            showToast('Video geteilt!');
+            return;
+          }
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(lastSheetMedia.blob);
+          a.download = lastSheetMedia.filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          return;
+        }
+
+        if (!fromSheet && state.photoMode === 'video' && activeVideoReady) {
+          await exportStoryVideo();
+          return;
+        }
+
         const { blob, mime, filename } = await buildStoryBlob();
         const file = new File([blob], filename, { type: mime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
