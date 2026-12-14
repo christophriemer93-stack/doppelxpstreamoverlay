@@ -364,6 +364,7 @@
                     <button class="toggle-btn" style="margin:0; justify-content:center;" onclick="testVertAlert('cheer-latest', {name: 'Lady Danbury', amount: 500})">⚜ 500 Bits</button>
                 </div>
                 <button class="toggle-btn" style="margin:0; justify-content:center; background:rgba(200,168,75,0.18); border-color:#e5c96a;" onclick="testVertAlert('raid-latest', {name: 'Lady Danbury', amount: 48})">⚔ 48er Raid (Spezial-FX & Gold-Schimmer)</button>
+                <button class="toggle-btn" style="margin:0; justify-content:center; background:rgba(145,70,255,0.14); border-color:rgba(169,112,255,0.55); color:#d6b8ff;" onclick="testVertChatHint()">💬 Twitch-Chat Hinweis testen</button>
             </div>
 
             <!-- 4. SZENEN-SPEZIFISCHE TESTS -->
@@ -545,6 +546,12 @@
             const iframe = document.getElementById('scene-iframe');
             if (iframe && iframe.contentWindow) {
                 iframe.contentWindow.postMessage({ action: 'gm_alert', type: type, data: data }, '*');
+            }
+        }
+        function testVertChatHint() {
+            const iframe = document.getElementById('scene-iframe');
+            if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.postMessage({ action: 'gm_chat_hint' }, '*');
             }
         }
 

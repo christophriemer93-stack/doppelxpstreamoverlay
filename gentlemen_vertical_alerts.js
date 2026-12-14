@@ -64,6 +64,101 @@
             top: 135px;
         }
 
+        /* Periodischer Twitch-Chat Hinweis (Salon-Banner, weicht aktiven Alerts aus) */
+        .gm-chat-hint-wrapper {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%) translateY(-18px) scale(0.97);
+            width: 800px;
+            z-index: 90;
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.2), opacity 0.45s ease;
+        }
+        .gm-chat-hint-wrapper.show {
+            transform: translateX(-50%) translateY(0) scale(1);
+            opacity: 1;
+        }
+        body[data-scene="gaming"] .gm-chat-hint-wrapper {
+            top: 634px;
+        }
+        body[data-scene="just_chatting"] .gm-chat-hint-wrapper {
+            top: 1270px;
+        }
+        body[data-scene="just_chatting"].show-chat .gm-chat-hint-wrapper {
+            top: 135px;
+        }
+        body[data-scene="cooking"] .gm-chat-hint-wrapper {
+            top: 1345px;
+            width: 860px;
+        }
+        body[data-scene="starting"] .gm-chat-hint-wrapper,
+        body[data-scene="brb"] .gm-chat-hint-wrapper,
+        body[data-scene="end"] .gm-chat-hint-wrapper {
+            top: 135px;
+        }
+
+        .gm-chat-hint-card {
+            position: relative;
+            background: linear-gradient(155deg, rgba(16, 13, 10, 0.94) 0%, rgba(10, 9, 8, 0.96) 100%);
+            border: 1px solid rgba(200, 168, 75, 0.55);
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(145, 70, 255, 0.22);
+            padding: 20px 30px;
+            text-align: center;
+        }
+        .gm-chat-hint-card::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid rgba(200, 168, 75, 0.22);
+            pointer-events: none;
+        }
+        .gm-chat-hint-eyebrow {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            color: #c8a84b;
+            margin-bottom: 6px;
+        }
+        .gm-chat-hint-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: #f3ead6;
+            line-height: 1.25;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+        }
+        .gm-chat-hint-meta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .gm-chat-hint-twitch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(145, 70, 255, 0.16);
+            border: 1px solid rgba(169, 112, 255, 0.55);
+            color: #d6b8ff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+        .gm-chat-hint-sub {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            color: rgba(243, 234, 214, 0.76);
+            letter-spacing: 0.4px;
+        }
+
         .gm-alert-card {
             width: 100%;
             background: linear-gradient(160deg, rgba(24, 38, 24, 0.97) 0%, rgba(34, 48, 30, 0.97) 45%, rgba(22, 34, 22, 0.98) 100%);
@@ -255,17 +350,46 @@
     `;
     document.body.appendChild(wrapperEl);
 
+    const chatHintEl = document.createElement('div');
+    chatHintEl.className = 'gm-chat-hint-wrapper';
+    chatHintEl.id = 'gm-chat-hint-wrapper';
+    chatHintEl.innerHTML = `
+        <div class="gm-chat-hint-card">
+            <div class="gm-chat-hint-eyebrow">✦ Live-Chat &amp; Interaktion ✦</div>
+            <div class="gm-chat-hint-title">Den Chat gibt’s drüben auf Twitch</div>
+            <div class="gm-chat-hint-meta">
+                <span class="gm-chat-hint-twitch">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex-shrink:0;"><path d="M4.285 0L1.714 4.469V20.571h6V24h3.429l3.428-3.429h5.143L24 16.286V0H4.285zm17.143 15.429l-3.428 3.429h-5.143l-3 3v-3H5.143V2.571h16.285v12.858zM17.143 6.857h-2.572v6.857h2.572V6.857zm-6.857 0H7.714v6.857h2.572V6.857z"/></svg>
+                    <span>twitch.tv/${esc(channelName)}</span>
+                </span>
+                <span class="gm-chat-hint-sub">Alle Nachrichten &amp; Commands lesen wir dort live</span>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(chatHintEl);
+
     // --- 2. QUEUE & DISPLAY LOGIC ---
     let alertQueue = [];
     let isPlaying = false;
     let recentDedupe = new Set();
 
+    function normalizeAlertType(rawType) {
+        const t = String(rawType || '').toLowerCase();
+        if (t.includes('follow')) return 'follower';
+        if (t.includes('sub')) return 'subscriber';
+        if (t.includes('tip') || t.includes('donation')) return 'tip';
+        if (t.includes('raid')) return 'raid';
+        if (t.includes('cheer') || t.includes('bits')) return 'cheer';
+        return '';
+    }
+
     function queueAlert(type, rawData, eventId) {
+        const normalizedType = normalizeAlertType(type) || String(type || '').toLowerCase();
         const data = Object.assign({}, rawData || {});
         // StreamElements liefert bei echten Events displayName/username, bei Emulate-Tests name
         data.name = data.name || data.displayName || data.username || 'Ein Gentleman';
 
-        const dedupeKey = eventId || `${type}_${data.name}_${data.sender || ''}_${data.amount || ''}_${Math.floor(Date.now() / 3000)}`;
+        const dedupeKey = eventId || `${normalizedType}_${data.name}_${data.sender || ''}_${data.amount || ''}_${Math.floor(Date.now() / 3000)}`;
         if (recentDedupe.has(dedupeKey)) return;
         recentDedupe.add(dedupeKey);
         if (recentDedupe.size > 60) {
@@ -273,7 +397,7 @@
             recentDedupe.delete(first);
         }
 
-        alertQueue.push({ type: String(type || '').toLowerCase(), data: data });
+        alertQueue.push({ type: normalizedType, data: data });
         processQueue();
     }
 
@@ -353,6 +477,7 @@
         const data = alert.data || {};
         const name = esc(data.name || data.displayName || data.username || 'Ein Gentleman');
 
+        hideChatHint();
         recordHistoryEvent(alert.type, data);
         card.classList.remove('raid-alert');
 
@@ -374,7 +499,7 @@
             messageEl.innerHTML = `<span class="gm-alert-name">${name}</span> betritt den inneren Kreis.`;
             sigEl.innerText = 'Herzlich willkommen im Salon.';
         } else if (alert.type.includes('sub')) {
-            const gifter = esc(data.sender || data.gifter || 'Ein nobler Spender');
+            const gifter = esc(data.sender || data.gifter || ((data.bulkGifted === true || data.isCommunityGiftBomb === true) ? data.name : '') || 'Ein nobler Spender');
             const recipient = esc(data.name || data.recipient || 'Ein Mitglied');
             const months = data.amount || data.months || data.streak || 1;
 
@@ -447,6 +572,14 @@
         }, duration);
     }
 
+    function handleIncomingEvent(rawType, rawData, eventId) {
+        const type = normalizeAlertType(rawType);
+        if (!type) return;
+        const data = rawData || {};
+        if (type === 'subscriber' && data.isCommunityGift && !data.bulkGifted) return;
+        queueAlert(type, data, eventId);
+    }
+
     // --- 3. DIREKTE STREAMELEMENTS REALTIME WEBSOCKET VERBINDUNG (EMULATE & ECHTE ALERTS!) ---
     function connectStreamElementsRealtime() {
         const ws = new WebSocket('wss://realtime.streamelements.com/socket.io/?EIO=3&transport=websocket');
@@ -491,23 +624,15 @@
 
                     // 1. "Emulate" Button in StreamElements (event:test)
                     if (eventName === 'event:test') {
-                        const listener = String(payload.listener || '').toLowerCase();
-                        const ev = payload.event || {};
-                        if (listener.includes('sub') && ev.isCommunityGift && !ev.bulkGifted) return;
-
-                        if (['follower', 'subscriber', 'sub', 'tip', 'donation', 'raid', 'cheer', 'bits'].some(k => listener.includes(k))) {
-                            queueAlert(listener, ev, 'test_' + Date.now() + Math.random());
-                        }
+                        handleIncomingEvent(payload.listener, payload.event, 'test_' + Date.now() + Math.random());
                     }
                     // 2. Echtes Live-Event von StreamElements (event)
                     else if (eventName === 'event') {
-                        const type = String(payload.type || payload.listener || '').toLowerCase();
-                        const data = payload.data || payload.event || payload;
-                        if (type.includes('sub') && data.isCommunityGift && !data.bulkGifted) return;
-
-                        if (['follower', 'subscriber', 'sub', 'tip', 'donation', 'raid', 'cheer', 'bits'].some(k => type.includes(k))) {
-                            queueAlert(type, data, payload._id || ('live_' + Date.now()));
-                        }
+                        handleIncomingEvent(
+                            payload.type || payload.listener,
+                            payload.data || payload.event || payload,
+                            payload._id || ('live_' + Date.now())
+                        );
                     }
                 } catch (err) {}
             }
@@ -524,22 +649,84 @@
     // --- 4. FALLBACK: NATIVE STREAMELEMENTS & STUDIO POSTMESSAGE ---
     window.addEventListener('onEventReceived', function (obj) {
         if (!obj || !obj.detail || !obj.detail.event) return;
-        const listener = obj.detail.listener || '';
-        const eventData = obj.detail.event || {};
-        if (listener.includes('sub') && eventData.isCommunityGift && !eventData.bulkGifted) return;
-
-        if (['follower', 'subscriber', 'sub', 'tip', 'donation', 'raid', 'cheer', 'bits'].some(k => listener.includes(k))) {
-            queueAlert(listener, eventData);
-        }
+        handleIncomingEvent(obj.detail.listener, obj.detail.event);
     });
 
+    // --- PERIODISCHER TWITCH-CHAT HINWEIS ---
+    function parsePositiveSecParam(name, fallbackSec, minSec, maxSec) {
+        const raw = params.get(name);
+        if (!raw) return fallbackSec;
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed) || parsed <= 0) return fallbackSec;
+        return Math.min(Math.max(parsed, minSec), maxSec);
+    }
+
+    const chatHintDisabled = params.get('chat_hint') === '0' || params.get('chat_hint') === 'false';
+    const chatHintDurationMs = parsePositiveSecParam('hint_duration', 12, 4, 60) * 1000;
+    const chatHintIntervalMs = parsePositiveSecParam('hint_interval', 180, 5, 3600) * 1000;
+    let chatHintCycleTimer = null;
+    let chatHintHideTimer = null;
+
+    function clearChatHintTimers() {
+        if (chatHintCycleTimer) {
+            clearTimeout(chatHintCycleTimer);
+            chatHintCycleTimer = null;
+        }
+        if (chatHintHideTimer) {
+            clearTimeout(chatHintHideTimer);
+            chatHintHideTimer = null;
+        }
+    }
+
+    function scheduleNextChatHint(delayMs) {
+        if (chatHintDisabled) return;
+        if (chatHintCycleTimer) clearTimeout(chatHintCycleTimer);
+        chatHintCycleTimer = setTimeout(() => {
+            chatHintCycleTimer = null;
+            showChatHint();
+        }, delayMs);
+    }
+
+    function hideChatHint() {
+        if (chatHintHideTimer) {
+            clearTimeout(chatHintHideTimer);
+            chatHintHideTimer = null;
+        }
+        chatHintEl.classList.remove('show');
+        if (!chatHintDisabled && !chatHintCycleTimer) {
+            scheduleNextChatHint(chatHintIntervalMs);
+        }
+    }
+
+    function showChatHint() {
+        if (isPlaying) {
+            scheduleNextChatHint(4000);
+            return;
+        }
+        clearChatHintTimers();
+        chatHintEl.classList.add('show');
+        chatHintHideTimer = setTimeout(() => {
+            chatHintHideTimer = null;
+            chatHintEl.classList.remove('show');
+            scheduleNextChatHint(chatHintIntervalMs);
+        }, chatHintDurationMs);
+    }
+
+    if (!chatHintDisabled) {
+        scheduleNextChatHint(Math.min(18000, chatHintIntervalMs));
+    }
+
     window.GentlemenVerticalAlerts = {
-        trigger: (type, data) => queueAlert(type, data, 'manual_' + Date.now() + Math.random())
+        trigger: (type, data) => queueAlert(type, data, 'manual_' + Date.now() + Math.random()),
+        showChatHint: () => showChatHint()
     };
 
     window.addEventListener('message', (e) => {
-        if (e && e.data && e.data.action === 'gm_alert') {
+        if (!e || !e.data) return;
+        if (e.data.action === 'gm_alert') {
             queueAlert(e.data.type, e.data.data, 'msg_' + Date.now() + Math.random());
+        } else if (e.data.action === 'gm_chat_hint') {
+            showChatHint();
         }
     });
 })();
