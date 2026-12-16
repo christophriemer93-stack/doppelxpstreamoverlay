@@ -570,7 +570,7 @@
       position: absolute;
       left: 14%;
       width: 72%;
-      height: 7.4%;
+      height: 5.5%;
       border: 1.5px dashed rgba(240, 213, 126, 0.85);
       border-radius: 10px;
       background: rgba(8, 17, 10, 0.62);
@@ -578,15 +578,15 @@
       align-items: center;
       justify-content: center;
       color: var(--gold-hi);
-      font-size: 8.2px;
+      font-size: 8px;
       font-weight: 800;
       letter-spacing: 0.6px;
       text-transform: uppercase;
       text-align: center;
       padding: 0 6px;
     }
-    .sticker-guide-slot.slot1 { top: 39.7%; }
-    .sticker-guide-slot.slot2 { top: 69.5%; }
+    .sticker-guide-slot.slot1 { top: 41.8%; }
+    .sticker-guide-slot.slot2 { top: 71.0%; }
 
     .yt-dual-box {
       margin-top: 10px;
@@ -3540,11 +3540,11 @@ im Salon.</textarea>
       ctx.fillRect(centerX - 180, 378, 360, 2);
       ctx.restore();
 
-      // Zwei größere, präsentere British-Racing-Green Video-Cards (936 x 546 px)
-      const cardX = 72;
-      const cardW = 936;
-      const cardH = 546;
-      const cardYs = [398, 970];
+      // Zwei große Video-Cards (944 x 532 px) mit großem 16:9 Thumbnail & kompaktem Link-Sticker-Slot
+      const cardX = 68;
+      const cardW = 944;
+      const cardH = 532;
+      const cardYs = [404, 964];
 
       cardYs.forEach((cardY, idx) => {
         const video = state.ytVideos[idx] || DEFAULT_YT_VIDEOS[idx];
@@ -3576,11 +3576,11 @@ im Salon.</textarea>
         ctx.stroke();
         ctx.restore();
 
-        const pad = 22;
-        const thumbX = cardX + pad; // 94
+        const pad = 24;
+        const thumbX = cardX + pad; // 92
         const thumbY = cardY + pad;
-        const thumbW = 544; // Exakt 16:9 mit 306px Höhe!
-        const thumbH = 306;
+        const thumbW = 624; // Extra großes 16:9 Thumbnail!
+        const thumbH = 351;
 
         // Schatten hinter Thumbnail für mehr Tiefe/Präsenz
         ctx.save();
@@ -3657,25 +3657,25 @@ im Salon.</textarea>
         ctx.restore();
 
         // Rechte Spalte: Datum + Präsenter Titel (ohne redundantes @d0ppelxp, mittig ausgerichtet)
-        const metaX = thumbX + thumbW + 24; // 662
-        const metaW = cardX + cardW - pad - metaX; // 324
+        const metaX = thumbX + thumbW + 22; // 738
+        const metaW = cardX + cardW - pad - metaX; // 250
         ctx.save();
         ctx.textBaseline = 'top';
         ctx.textAlign = 'left';
 
         const dateTag = `${String(video.dateLabel || '').trim().toUpperCase()}`;
         const cleanTitle = String(video.title || 'YouTube Video').trim();
-        let chosenSize = 31;
+        let chosenSize = 27;
         let titleLines = [];
-        for (const sz of [31, 27, 24]) {
+        for (const sz of [27, 24, 21]) {
           ctx.font = `800 ${sz}px "Montserrat", sans-serif`;
           const wrapped = wrapCanvasLines(cleanTitle, metaW).filter(Boolean);
           chosenSize = sz;
-          if (wrapped.length <= 5) {
+          if (wrapped.length <= 6) {
             titleLines = wrapped;
             break;
           }
-          if (sz === 24) titleLines = wrapCanvasLinesClamped(cleanTitle, metaW, 5);
+          if (sz === 21) titleLines = wrapCanvasLinesClamped(cleanTitle, metaW, 6);
         }
 
         const titleLineH = Math.round(chosenSize * 1.26);
@@ -3684,9 +3684,9 @@ im Salon.</textarea>
         let ty = thumbY + Math.max(8, Math.round((thumbH - blockH) / 2));
 
         if (dateTag) {
-          ctx.font = '800 18px "Montserrat", sans-serif';
+          ctx.font = '800 17px "Montserrat", sans-serif';
           ctx.fillStyle = goldColor;
-          drawTrackedText(dateTag, metaX, ty, 1.8, 'left');
+          drawTrackedText(dateTag, metaX, ty, 1.6, 'left');
           ty += dateH;
         }
 
@@ -3700,11 +3700,11 @@ im Salon.</textarea>
         }
         ctx.restore();
 
-        // Großes ruhiges Smaragd-Samtfeld für IG Link-Sticker (892 x 178 px)
+        // Kompakterer, ruhiger Smaragd-Samt-Streifen für IG Link-Sticker (896 x 108 px)
         const dockX = cardX + pad;
-        const dockY = cardY + 346;
+        const dockY = cardY + 397;
         const dockW = cardW - pad * 2;
-        const dockH = 178;
+        const dockH = 108;
 
         ctx.save();
         drawRoundedRectPath(dockX, dockY, dockW, dockH, 14);
