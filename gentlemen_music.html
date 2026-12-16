@@ -19,6 +19,9 @@
             height: 100vh;
             padding: 0 0 28px 28px;
         }
+        body.is-vertical {
+            padding: 0 0 10px 10px;
+        }
 
         .widget-container {
             position: relative;
@@ -28,6 +31,10 @@
             align-items: flex-end;
             justify-content: flex-start;
             overflow: visible;
+        }
+        body.is-vertical .widget-container {
+            width: 420px;
+            height: 120px;
         }
 
         #particle-canvas {
@@ -40,6 +47,12 @@
             z-index: 1;
             opacity: 0;
             transition: opacity 1.2s ease;
+        }
+        body.is-vertical #particle-canvas {
+            left: -12px;
+            bottom: -10px;
+            width: 440px;
+            height: 136px;
         }
 
         #particle-canvas.show {
@@ -99,6 +112,14 @@
             background: #0a100a;
             box-shadow: 2px 2px 8px rgba(0,0,0,0.5);
             overflow: hidden;
+        }
+        body.is-vertical .music-card {
+            width: 390px;
+        }
+        body.is-vertical .cover-wrapper {
+            width: 60px;
+            height: 60px;
+            margin: 11px 12px 11px 14px;
         }
 
         .cover-art {
@@ -210,6 +231,9 @@
 
     <script>
         const card = document.getElementById('music-card');
+        if (new URLSearchParams(window.location.search).get('vertical') === '1' || window.innerHeight > window.innerWidth) {
+            document.body.classList.add('is-vertical');
+        }
         const particleCanvas = document.getElementById('particle-canvas');
         const pCtx = particleCanvas.getContext('2d');
         const titleEl = document.getElementById('title-inner');

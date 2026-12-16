@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DOPPEL XP · Ban-Einblendung (Liquid Glass)</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@500;600;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #c8a84b;
+      --gold-bright: #e5c96a;
+      --ink-light: #f4eee1;
+      --ink-muted: #a9b8aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: transparent;
+      color: var(--ink-light);
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Im Browser-Testmodus subtiler Test-Hintergrund (damit der Weichzeichner im Browser direkt sichtbar wird – in OBS 100 % transparent!) */
+    body.preview-mode {
+      background:
+        repeating-linear-gradient(
+          -35deg,
+          rgba(200, 168, 75, 0.08) 0px, rgba(200, 168, 75, 0.08) 2px,
+          transparent 2px, transparent 58px
+        ),
+        radial-gradient(circle at 72% 28%, rgba(200, 168, 75, 0.28) 0%, transparent 40%),
+        radial-gradient(circle at 28% 72%, rgba(44, 118, 64, 0.35) 0%, transparent 46%),
+        #050b06;
+    }
+
+    /* === VOLLBILD BÜHNE ÜBER DER OBS-SZENE (1920x1080) === */
+    .ban-stage {
+      position: fixed;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .ban-stage.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Der Hintergrund, der weichgezeichnet / Liquid Glass über die gesamte OBS-Szene geht */
+    .glass-backdrop-blur {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 48%, rgba(16, 30, 18, 0.24) 0%, rgba(4, 9, 5, 0.66) 100%),
+        linear-gradient(
+          130deg,
+          rgba(255, 255, 255, 0.08) 0%,
+          rgba(14, 28, 17, 0.22) 38%,
+          rgba(5, 11, 6, 0.48) 100%
+        );
+      -webkit-backdrop-filter: blur(0px) saturate(100%) contrast(100%) brightness(1);
+      backdrop-filter: blur(0px) saturate(100%) contrast(100%) brightness(1);
+      box-shadow:
+        inset 0 0 120px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      transition:
+        opacity 0.55s ease,
+        backdrop-filter 0.7s cubic-bezier(0.22, 0.85, 0.3, 1),
+        -webkit-backdrop-filter 0.7s cubic-bezier(0.22, 0.85, 0.3, 1);
+      will-change: backdrop-filter, opacity;
+      z-index: 1;
+    }
+
+    .ban-stage.glass-in .glass-backdrop-blur {
+      opacity: 1;
+      -webkit-backdrop-filter: blur(26px) saturate(145%) contrast(1.06) brightness(0.76);
+      backdrop-filter: blur(26px) saturate(145%) contrast(1.06) brightness(0.76);
+    }
+
+    /* Einmalig vorgerenderter, weichgezeichneter Szenen-Schnappschuss (0 % Echtzeit-Blur) */
+    .snapshot-blur-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      opacity: 0;
+      transition: opacity 0.55s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ban-stage.obs-real-blur.glass-in .snapshot-blur-canvas {
+      opacity: 1;
+    }
+
+    /* Wenn ein vorgerenderter OBS-Snapshot vorliegt:
+       reines, leichtes Liquid-Glass-Finish ohne laufenden CSS-Blur */
+    .ban-stage.obs-real-blur.glass-in .glass-backdrop-blur {
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 48%, rgba(12, 24, 15, 0.14) 0%, rgba(4, 10, 6, 0.44) 100%),
+        linear-gradient(
+          130deg,
+          rgba(255, 255, 255, 0.09) 0%,
+          rgba(16, 30, 20, 0.14) 40%,
+          rgba(5, 11, 6, 0.34) 100%
+        );
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    /* Subtiler diagonaler Glas-Schimmer über dem Vollbild */
+    .glass-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        118deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.055) 36%,
+        rgba(235, 208, 127, 0.04) 44%,
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.75s ease 0.1s;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .ban-stage.glass-in .glass-sheen {
+      opacity: 1;
+    }
+
+    /* === ANGESCHNITTENES LOGO ALS GEÄTZTE GLAS-GRAVUR IM LIQUID GLASS === */
+    .crest-glass-wrap {
+      position: absolute;
+      right: -330px;
+      top: 50%;
+      width: 900px;
+      aspect-ratio: 1552 / 1860;
+      transform: translateY(-50%) translateX(40px) scale(0.985);
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      transition:
+        opacity 0.75s ease 0.08s,
+        transform 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) 0.08s;
+    }
+
+    .ban-stage.glass-in .crest-glass-wrap {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0) scale(1);
+    }
+
+    .crest-layer {
+      position: absolute;
+      inset: 0;
+      -webkit-mask-image: url('crest_blind_sharp_retina.png');
+      mask-image: url('crest_blind_sharp_retina.png');
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+    }
+
+    /* Zarte Gravur-Tiefe (Schattenkante oben-links) */
+    .crest-layer.depth {
+      transform: translate(-2px, -2px);
+      background: rgba(3, 8, 5, 0.28);
+    }
+
+    /* Hauptfläche im weichen Milchglas-Champagner-Ton */
+    .crest-layer.body {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(235, 208, 127, 0.09) 46%,
+        rgba(255, 255, 255, 0.035) 100%
+      );
+    }
+
+    /* Lichtbrechung / Kantenreflex unten-rechts */
+    .crest-layer.rim {
+      transform: translate(2px, 2px);
+      background: linear-gradient(
+        315deg,
+        rgba(255, 252, 240, 0.2) 0%,
+        rgba(235, 208, 127, 0.09) 38%,
+        transparent 72%
+      );
+    }
+
+    /* === FREISTEHENDE TYPO & AVATAR (KEINE BOX HINTER DEM USER) === */
+    .verdict-center {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 140px;
+    }
+
+    .avatar-ring {
+      width: 158px;
+      height: 158px;
+      border-radius: 50%;
+      padding: 4px;
+      border: 1.5px solid rgba(235, 208, 127, 0.78);
+      background: rgba(9, 17, 11, 0.48);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      margin-bottom: 26px;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.5s ease 0.16s, transform 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) 0.16s;
+    }
+    .ban-stage.show-content .avatar-ring {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba(12, 23, 14, 0.88);
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(0%);
+      transition: filter 1.4s ease 0.35s;
+    }
+    .ban-stage.show-content .avatar-inner img {
+      filter: grayscale(100%) contrast(1.1) brightness(0.88);
+    }
+
+    .avatar-fallback {
+      font-family: 'Cinzel', serif;
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .ban-word {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 12px;
+      text-indent: 12px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.45s ease 0.22s, transform 0.5s ease 0.22s;
+    }
+    .ban-stage.show-content .ban-word {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .banned-username {
+      font-family: 'Playfair Display', serif;
+      font-size: 86px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+      color: var(--ink-light);
+      text-shadow: 0 12px 38px rgba(0, 0, 0, 0.85);
+      max-width: 1380px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease 0.28s, transform 0.55s ease 0.28s;
+    }
+    .ban-stage.show-content .banned-username {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gold-rule {
+      width: 320px;
+      height: 1px;
+      margin: 22px 0 18px;
+      background: linear-gradient(90deg, transparent, rgba(235, 208, 127, 0.9), transparent);
+      transform: scaleX(0);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1) 0.34s, opacity 0.4s ease 0.34s;
+    }
+    .ban-stage.show-content .gold-rule {
+      transform: scaleX(1);
+      opacity: 0.92;
+    }
+
+    .ban-reason {
+      font-size: 21px;
+      font-weight: 500;
+      color: rgba(244, 238, 225, 0.92);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
+      max-width: 900px;
+      line-height: 1.4;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.45s ease 0.42s, transform 0.45s ease 0.42s;
+    }
+    .ban-stage.show-content .ban-reason {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ban-mod {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      transition: opacity 0.45s ease 0.5s;
+    }
+    .ban-stage.show-content .ban-mod {
+      opacity: 1;
+    }
+
+    /* Ruhiges Ausblenden */
+    .ban-stage.exiting .avatar-ring,
+    .ban-stage.exiting .ban-word,
+    .ban-stage.exiting .banned-username,
+    .ban-stage.exiting .gold-rule,
+    .ban-stage.exiting .ban-reason,
+    .ban-stage.exiting .ban-mod,
+    .ban-stage.exiting .crest-glass-wrap,
+    .ban-stage.exiting .glass-sheen,
+    .ban-stage.exiting .glass-backdrop-blur {
+      opacity: 0;
+      transition: opacity 0.48s ease 0s, transform 0.48s ease 0s, backdrop-filter 0.48s ease 0s, -webkit-backdrop-filter 0.48s ease 0s;
+    }
+
+    /* === REGIE- & TEST-DOCK (UNSICHTBAR IN OBS) === */
+    .studio-dock {
+      display: none;
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      width: 370px;
+      background: rgba(8, 15, 9, 0.88);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(200, 168, 75, 0.45);
+      border-radius: 14px;
+      padding: 16px;
+      color: var(--ink-light);
+      z-index: 9999;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75);
+    }
+    body.preview-mode .studio-dock { display: flex; flex-direction: column; gap: 11px; }
+
+    /* === VERTIKAL 9:16 (720x1280 RESOURCEN-SCHONEND FÜR TIKTOK) === */
+    html:has(body.vertical-mode),
+    body.vertical-mode,
+    body.vertical-mode .ban-stage,
+    body.vertical-mode .snapshot-blur-canvas {
+      width: 720px;
+      height: 1280px;
+    }
+    body.vertical-mode .crest-glass-wrap {
+      right: -210px;
+      width: 500px;
+    }
+    body.vertical-mode .verdict-center {
+      padding: 120px 36px 260px;
+    }
+    body.vertical-mode .avatar-ring {
+      width: 132px;
+      height: 132px;
+      margin-bottom: 20px;
+    }
+    body.vertical-mode .avatar-fallback {
+      font-size: 46px;
+    }
+    body.vertical-mode .ban-word {
+      font-size: 16px;
+      letter-spacing: 10px;
+      text-indent: 10px;
+    }
+    body.vertical-mode .banned-username {
+      font-size: 46px;
+      max-width: 650px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.vertical-mode .gold-rule {
+      width: 220px;
+      margin: 16px 0 14px;
+    }
+    body.vertical-mode .ban-reason {
+      font-size: 17px;
+      max-width: 600px;
+    }
+    body.vertical-mode .ban-mod {
+      font-size: 11.5px;
+      letter-spacing: 2px;
+    }
+
+    .dock-title {
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(200, 168, 75, 0.22);
+    }
+
+    .status-pill {
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: rgba(15, 28, 17, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .status-left { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #888; }
+    .dot.ok { background: #4ecb71; }
+    .dot.warn { background: #f0b949; }
+    .dot.err { background: #e06b63; }
+
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+    .field-group input {
+      background: rgba(4, 8, 5, 0.85);
+      color: var(--ink-light);
+      border: 1px solid rgba(200, 168, 75, 0.3);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(200, 168, 75, 0.4);
+      background: rgba(18, 34, 21, 0.92);
+      color: var(--ink-light);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--gold-bright); background: rgba(30, 54, 34, 0.95); }
+    .btn.primary {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #e5c96a 0%, #b58d32 100%);
+      color: #070d08;
+      border-color: #fff2c4;
+      font-weight: 800;
+    }
+
+    .url-out {
+      font-size: 10px;
+      background: rgba(4, 8, 5, 0.85);
+      border: 1px solid rgba(200, 168, 75, 0.25);
+      border-radius: 6px;
+      padding: 7px 8px;
+      color: #c7d6c8;
+      word-break: break-all;
+      line-height: 1.35;
+    }
+
+    .sb-note {
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: #b7c6b8;
+    }
+    .sb-note code {
+      color: var(--gold-bright);
+      background: rgba(200, 168, 75, 0.14);
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="studio-dock" id="studioDock">
+    <div class="dock-title">Ban-Einblendung · Test-Studio</div>
+
+    <div class="status-pill">
+      <span class="status-left">
+        <span class="dot warn" id="dotSb"></span>
+        <span id="txtSb">Streamer.bot: Verbinde…</span>
+      </span>
+      <span id="queueInfo" style="font-size:10px; color:var(--gold);">Queue: 0</span>
+    </div>
+
+    <div class="field-group">
+      <label for="inpTestUser">Username</label>
+      <input id="inpTestUser" type="text" value="MusterUser" />
+    </div>
+    <div class="field-group">
+      <label for="inpTestReason">Grund (leer lassen = ohne Grund)</label>
+      <input id="inpTestReason" type="text" value="Spam / Eigenwerbung im Chat" />
+    </div>
+    <div class="field-group">
+      <label for="inpTestMod">Moderator (optional)</label>
+      <input id="inpTestMod" type="text" value="d0ppelxp" />
+    </div>
+
+    <div class="field-group">
+      <label for="inpVolume">Wunschton-Lautstärke: <span id="volLabel">100%</span></label>
+      <input id="inpVolume" type="range" min="0" max="200" value="100" oninput="updateVolumeFromUi()" style="padding:2px 0; accent-color:var(--gold-bright);" />
+    </div>
+
+    <div class="btn-grid">
+      <button class="btn primary" onclick="triggerTestBan()">Test-Einblendung + Ton</button>
+      <button class="btn" onclick="clearBanQueue()">Abbrechen</button>
+      <button class="btn" onclick="copyObsUrl('local')">Lokal-URL kopieren</button>
+    </div>
+
+    <div class="field-group">
+      <label>OBS Browser-URL (1920×1080)</label>
+      <div class="url-out" id="obsUrlPreview"></div>
+    </div>
+
+    <div class="sb-note">
+      • Spielt deinen eigenen Sound (<code>ban_wunschton.mp3</code>, ~4,5 Sek.) automatisch ab.<br/>
+      • Weichgezeichneter Liquid-Glass-Schleier über der gesamten OBS-Szene + Startscreen-Gravur rechts.<br/>
+      • Reagiert automatisch auf <code>Twitch.UserBanned</code> via <code>ws://127.0.0.1:8080/</code>.
+    </div>
+  </aside>
+
+  <audio id="banSound" src="ban_wunschton.mp3?v=2" preload="auto"></audio>
+
+  <main class="ban-stage" id="banStage" aria-live="assertive">
+    <!-- Einmalig weichgezeichneter Szenen-Snapshot (ohne Echtzeit-Blur) + Liquid-Glass-Schleier -->
+    <canvas id="snapshotBlurCanvas" class="snapshot-blur-canvas" width="480" height="270" aria-hidden="true"></canvas>
+    <div class="glass-backdrop-blur"></div>
+    <div class="glass-sheen"></div>
+
+    <!-- Angeschnittenes Gentlemen-Logo als ins Liquid Glass geätzte Gravur rechts -->
+    <div class="crest-glass-wrap" aria-hidden="true">
+      <div class="crest-layer depth"></div>
+      <div class="crest-layer rim"></div>
+      <div class="crest-layer body"></div>
+    </div>
+
+    <!-- User schwebt komplett frei ohne Kasten davor -->
+    <section class="verdict-center">
+      <div class="avatar-ring">
+        <div class="avatar-inner">
+          <img id="bannedAvatarImg" alt="Profilbild" style="display:none;" />
+          <div class="avatar-fallback" id="bannedAvatarFallback">D</div>
+        </div>
+      </div>
+
+      <div class="ban-word" id="verdictHeader">GEBANNT</div>
+      <h1 class="banned-username" id="bannedUsername">UNBEKANNT</h1>
+      <div class="gold-rule"></div>
+      <div class="ban-reason" id="bannedReasonText"></div>
+      <div class="ban-mod" id="bannedModLine"></div>
+    </section>
+  </main>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const CONFIG = {
+      wsUrl: urlParams.get('ws') || 'ws://127.0.0.1:8080/',
+      broadcaster: urlParams.get('channel') || 'd0ppelxp',
+      soundEnabled: urlParams.get('sound') !== '0',
+      volume: Math.min(2, Math.max(0, urlParams.has('volume') ? (parseFloat(urlParams.get('volume')) || 0) : 1.0)),
+      includeLongTimeoutsMin: Math.max(0, parseInt(urlParams.get('timeoutMin') || '0', 10) || 0),
+      isObs: Boolean(window.obsstudio) || urlParams.get('obs') === '1' || urlParams.get('preview') === '0',
+      isVertical: urlParams.get('vertical') === '1' || (window.innerHeight > window.innerWidth && window.innerHeight >= 900)
+    };
+
+    if (!CONFIG.isObs) {
+      document.body.classList.add('preview-mode');
+    }
+    if (CONFIG.isVertical) {
+      document.body.classList.add('vertical-mode');
+      const sc = document.getElementById('snapshotBlurCanvas');
+      if (sc) { sc.width = 270; sc.height = 480; }
+    }
+
+    const banStage = document.getElementById('banStage');
+    const banSound = document.getElementById('banSound');
+    const dotSb = document.getElementById('dotSb');
+    const txtSb = document.getElementById('txtSb');
+    const queueInfo = document.getElementById('queueInfo');
+    const inpVolume = document.getElementById('inpVolume');
+    const volLabel = document.getElementById('volLabel');
+
+    if (inpVolume) inpVolume.value = String(CONFIG.soundEnabled ? Math.round(CONFIG.volume * 100) : 0);
+    if (volLabel) volLabel.textContent = CONFIG.soundEnabled ? `${Math.round(CONFIG.volume * 100)}%` : 'Aus';
+
+    let audioCtx = null;
+    let audioSrcNode = null;
+    let audioGainNode = null;
+
+    function ensureAudioBoostGraph(targetGain) {
+      if (targetGain <= 1.001 && !audioCtx) return false;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      try {
+        if (!audioCtx) {
+          audioCtx = new AC();
+          audioSrcNode = audioCtx.createMediaElementSource(banSound);
+          audioGainNode = audioCtx.createGain();
+          const limiter = audioCtx.createDynamicsCompressor();
+          limiter.threshold.value = -1.5;
+          limiter.knee.value = 2;
+          limiter.ratio.value = 12;
+          limiter.attack.value = 0.002;
+          limiter.release.value = 0.06;
+          audioSrcNode.connect(audioGainNode);
+          audioGainNode.connect(limiter);
+          limiter.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        audioGainNode.gain.value = targetGain;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function playBanSound() {
+      if (!banSound || !CONFIG.soundEnabled || CONFIG.volume <= 0) return;
+      try {
+        banSound.pause();
+        banSound.currentTime = 0;
+        const boosted = ensureAudioBoostGraph(CONFIG.volume);
+        banSound.volume = boosted ? 1.0 : Math.min(1, CONFIG.volume);
+        const p = banSound.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (_) {}
+    }
+
+    function stopBanSound() {
+      if (!banSound) return;
+      try {
+        banSound.pause();
+        banSound.currentTime = 0;
+      } catch (_) {}
+    }
+
+    function updateVolumeFromUi() {
+      if (!inpVolume) return;
+      const pct = Math.min(200, Math.max(0, parseInt(inpVolume.value, 10) || 0));
+      CONFIG.soundEnabled = pct > 0;
+      CONFIG.volume = pct / 100;
+      if (volLabel) volLabel.textContent = pct > 0 ? `${pct}%` : 'Aus';
+      if (audioGainNode) audioGainNode.gain.value = CONFIG.volume;
+      refreshObsUrls();
+    }
+
+    const avatarCache = new Map();
+    const banQueue = [];
+    let isPlaying = false;
+    let sequenceTimers = [];
+
+    async function fetchTwitchAvatar(username) {
+      const clean = String(username || '').toLowerCase().trim();
+      if (!clean) return null;
+      if (avatarCache.has(clean)) return avatarCache.get(clean);
+
+      try {
+        const r1 = await fetch(`https://api.ivr.fi/v2/twitch/user?login=${encodeURIComponent(clean)}`);
+        if (r1.ok) {
+          const j1 = await r1.json();
+          if (Array.isArray(j1) && j1[0] && j1[0].logo) {
+            avatarCache.set(clean, j1[0].logo);
+            return j1[0].logo;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const r2 = await fetch(`https://decapi.me/twitch/avatar/${encodeURIComponent(clean)}`);
+        if (r2.ok) {
+          const txt = await r2.text();
+          if (txt && txt.startsWith('http')) {
+            const url = txt.trim();
+            avatarCache.set(clean, url);
+            return url;
+          }
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    function updateQueueLabel() {
+      if (queueInfo) queueInfo.textContent = `Queue: ${banQueue.length}`;
+    }
+
+    function enqueueBanAlert(entry) {
+      if (!entry || !entry.userName) return;
+      banQueue.push({
+        userName: String(entry.userName).trim(),
+        login: String(entry.login || entry.userName).toLowerCase().trim(),
+        reason: String(entry.reason || '').trim(),
+        moderator: String(entry.moderator || '').trim(),
+        avatarUrl: entry.avatarUrl || null,
+        heading: entry.heading || 'GEBANNT'
+      });
+      updateQueueLabel();
+      processBanQueue();
+    }
+
+    function clearSequenceTimers() {
+      sequenceTimers.forEach(t => clearTimeout(t));
+      sequenceTimers = [];
+    }
+
+    const HUB_SNAPSHOT_URL = 'http://127.0.0.1:8790/api/obs/scene-snapshot';
+    const snapshotCanvas = document.getElementById('snapshotBlurCanvas');
+    let hasCachedSnapshot = false;
+
+    function renderPreBlurredSnapshot(dataUrl) {
+      return new Promise((resolve) => {
+        if (!snapshotCanvas || !dataUrl) return resolve(false);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const ctx = snapshotCanvas.getContext('2d');
+            const w = snapshotCanvas.width;
+            const h = snapshotCanvas.height;
+            ctx.clearRect(0, 0, w, h);
+            ctx.filter = 'blur(12px) saturate(130%) contrast(1.04) brightness(0.84)';
+            // Leicht vergroessert + Aspect-Cover zeichnen, damit bei 16:9->9:16 nichts verzerrt
+            const iw = img.naturalWidth || img.width || w;
+            const ih = img.naturalHeight || img.height || h;
+            const scale = Math.max((w + 56) / iw, (h + 32) / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            ctx.filter = 'none';
+            resolve(true);
+          } catch (_) {
+            resolve(false);
+          }
+        };
+        img.onerror = () => resolve(false);
+        img.src = dataUrl;
+      });
+    }
+
+    async function prepareObsSnapshotBlur() {
+      if (document.body.classList.contains('preview-mode')) return false;
+      if (hasCachedSnapshot) return true;
+      try {
+        const res = await fetch(HUB_SNAPSHOT_URL, {
+          signal: AbortSignal.timeout(550),
+          cache: 'no-store'
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (!data || !data.ok || !data.imageData) return false;
+        const ok = await renderPreBlurredSnapshot(data.imageData);
+        hasCachedSnapshot = ok;
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function clearCachedSnapshot() {
+      hasCachedSnapshot = false;
+      if (snapshotCanvas) {
+        const ctx = snapshotCanvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, snapshotCanvas.width, snapshotCanvas.height);
+      }
+    }
+
+    function clearBanQueue() {
+      banQueue.length = 0;
+      clearSequenceTimers();
+      stopBanSound();
+      isPlaying = false;
+      banStage.className = 'ban-stage';
+      clearCachedSnapshot();
+      updateQueueLabel();
+    }
+
+    async function processBanQueue() {
+      if (isPlaying || banQueue.length === 0) return;
+      isPlaying = true;
+      const item = banQueue.shift();
+      updateQueueLabel();
+      await runFullscreenBanSequence(item);
+    }
+
+    async function runFullscreenBanSequence(item) {
+      clearSequenceTimers();
+
+      const imgEl = document.getElementById('bannedAvatarImg');
+      const fallbackEl = document.getElementById('bannedAvatarFallback');
+      const userEl = document.getElementById('bannedUsername');
+      const modLineEl = document.getElementById('bannedModLine');
+      const reasonEl = document.getElementById('bannedReasonText');
+      const headEl = document.getElementById('verdictHeader');
+
+      headEl.textContent = item.heading || 'GEBANNT';
+      userEl.textContent = item.userName;
+      reasonEl.textContent = item.reason ? `Grund: ${item.reason}` : '';
+      reasonEl.style.display = item.reason ? 'block' : 'none';
+      modLineEl.textContent = item.moderator ? `von ${item.moderator}` : '';
+      modLineEl.style.display = item.moderator ? 'block' : 'none';
+
+      fallbackEl.textContent = (item.userName.charAt(0) || 'D').toUpperCase();
+      imgEl.style.display = 'none';
+      fallbackEl.style.display = 'block';
+      imgEl.onerror = () => {
+        imgEl.style.display = 'none';
+        fallbackEl.style.display = 'block';
+      };
+
+      const avatarPromise = item.avatarUrl
+        ? Promise.resolve(item.avatarUrl)
+        : Promise.race([
+            fetchTwitchAvatar(item.login || item.userName),
+            new Promise(r => setTimeout(() => r(null), 850))
+          ]);
+
+      const [resolvedAvatar, obsSnapshotReady] = await Promise.all([
+        avatarPromise,
+        prepareObsSnapshotBlur()
+      ]);
+      if (resolvedAvatar) {
+        imgEl.src = resolvedAvatar;
+        imgEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+      }
+
+      banStage.className = obsSnapshotReady ? 'ban-stage active obs-real-blur' : 'ban-stage active';
+      void banStage.offsetWidth;
+
+      sequenceTimers.push(setTimeout(() => {
+        banStage.classList.add('glass-in', 'show-content');
+        playBanSound();
+      }, 40));
+
+      sequenceTimers.push(setTimeout(() => {
+        banStage.classList.add('exiting');
+      }, 4700));
+
+      sequenceTimers.push(setTimeout(() => {
+        banStage.classList.remove('glass-in', 'show-content');
+      }, 4950));
+
+      sequenceTimers.push(setTimeout(() => {
+        if (banQueue.length === 0) {
+          banStage.className = 'ban-stage';
+          clearCachedSnapshot();
+        }
+        isPlaying = false;
+        processBanQueue();
+      }, 5650));
+    }
+
+    // Streamer.bot WebSocket
+    let sbWs = null;
+    let sbReconnectTimer = null;
+
+    function setSbStatus(cls, text) {
+      if (dotSb) dotSb.className = `dot ${cls}`;
+      if (txtSb) txtSb.textContent = text;
+    }
+
+    function parseBanPayload(data) {
+      if (!data || typeof data !== 'object') return null;
+      const targetObj = (data.targetUser && typeof data.targetUser === 'object')
+        ? data.targetUser
+        : ((data.user && typeof data.user === 'object') ? data.user : {});
+      const modObj = (data.moderator && typeof data.moderator === 'object') ? data.moderator : {};
+      const userString = typeof data.user === 'string' ? data.user : '';
+      const userName = String(
+        targetObj.name || targetObj.displayName || targetObj.login ||
+        data.userName || data.user_name || data.displayName || data.targetUserName || userString || ''
+      ).trim();
+      if (!userName) return null;
+
+      const login = String(
+        targetObj.login || targetObj.userLogin || data.userLogin || data.user_login || data.login || userName
+      ).trim().toLowerCase();
+
+      const moderator = String(
+        modObj.name || modObj.displayName || modObj.login ||
+        data.moderatorName || data.moderator_user_name || data.createdByUsername || ''
+      ).trim();
+
+      return {
+        userName,
+        login,
+        moderator,
+        reason: String(data.reason || '').trim(),
+        avatarUrl: data.targetUserProfileImageUrl || targetObj.profileImageUrl || null
+      };
+    }
+
+    function isAuthorizedChatCmd(data) {
+      const msgObj = (data && typeof data.message === 'object' && data.message !== null) ? data.message : {};
+      const userObj = (data && typeof data.user === 'object' && data.user !== null) ? data.user : {};
+      const role = Number(userObj.role ?? msgObj.role ?? data?.role ?? 0);
+      if (role >= 3 || userObj.isModerator || userObj.isBroadcaster || msgObj.isModerator || msgObj.isBroadcaster || data?.isModerator || data?.isBroadcaster) {
+        return true;
+      }
+      const login = String(userObj.login || msgObj.username || data?.userLogin || data?.userName || '').toLowerCase();
+      return login === CONFIG.broadcaster.toLowerCase();
+    }
+
+    function handleIncomingSbEvent(ev, data) {
+      if (!ev) return;
+
+      if (ev.source === 'Twitch' && ev.type === 'UserBanned') {
+        const parsed = parseBanPayload(data);
+        if (parsed) enqueueBanAlert(parsed);
+        return;
+      }
+
+      if (ev.source === 'General' && ev.type === 'Custom' && data && (data.eventName === 'SalonHausverbot' || data.eventName === 'HausverbotBan')) {
+        enqueueBanAlert({
+          userName: data.userName || 'Unbekannt',
+          login: data.userLogin || data.userName,
+          reason: data.reason,
+          moderator: data.moderator || '',
+          avatarUrl: data.avatarUrl || null,
+          heading: data.heading || 'GEBANNT'
+        });
+        return;
+      }
+
+      if (CONFIG.includeLongTimeoutsMin > 0 && ev.source === 'Twitch' && ev.type === 'UserTimedOut') {
+        const durSec = Number(data?.duration || 0);
+        if (durSec >= CONFIG.includeLongTimeoutsMin * 60) {
+          const parsed = parseBanPayload(data);
+          if (parsed) {
+            enqueueBanAlert({
+              ...parsed,
+              heading: `TIMEOUT (${Math.round(durSec / 60)} MIN.)`
+            });
+          }
+        }
+        return;
+      }
+
+      if (ev.source === 'Twitch' && ev.type === 'ChatMessage' && isAuthorizedChatCmd(data)) {
+        const msgObj = (data && typeof data.message === 'object' && data.message !== null) ? data.message : {};
+        const rawText = typeof data?.text === 'string'
+          ? data.text.trim()
+          : (typeof data?.message === 'string' ? data.message.trim() : (typeof msgObj.message === 'string' ? msgObj.message.trim() : ''));
+        const m = rawText.match(/^!(?:hausverbot|testban)\b(?:\s+@?([^\s]+))?(?:\s+(.+))?$/i);
+        if (m) {
+          const target = m[1] || 'MusterUser';
+          const reason = (m[2] || '').trim();
+          const modName = String(data?.user?.displayName || msgObj?.displayName || CONFIG.broadcaster);
+          enqueueBanAlert({
+            userName: target,
+            login: target.toLowerCase(),
+            moderator: modName,
+            reason
+          });
+        }
+      }
+    }
+
+    function connectStreamerbot() {
+      if (sbReconnectTimer) clearTimeout(sbReconnectTimer);
+      try {
+        sbWs = new WebSocket(CONFIG.wsUrl);
+      } catch (_) {
+        setSbStatus('err', 'Streamer.bot: URL-Fehler');
+        return;
+      }
+
+      sbWs.onopen = () => {
+        setSbStatus('ok', 'Streamer.bot: Bereit (:8080)');
+        sbWs.send(JSON.stringify({
+          request: 'Subscribe',
+          events: {
+            General: ['Custom'],
+            Twitch: ['UserBanned', 'UserTimedOut', 'ChatMessage']
+          },
+          id: 'ban_overlay_sub'
+        }));
+      };
+
+      sbWs.onmessage = (msg) => {
+        let packet;
+        try { packet = JSON.parse(msg.data); } catch (_) { return; }
+        if (packet && packet.event) {
+          handleIncomingSbEvent(packet.event, packet.data || {});
+        }
+      };
+
+      sbWs.onclose = () => {
+        setSbStatus('warn', 'Streamer.bot: Getrennt');
+        sbReconnectTimer = setTimeout(connectStreamerbot, 4000);
+      };
+
+      sbWs.onerror = () => {
+        setSbStatus('err', 'Streamer.bot: Offline');
+      };
+    }
+
+    function triggerTestBan() {
+      const user = (document.getElementById('inpTestUser').value || '').trim() || 'MusterUser';
+      const reason = (document.getElementById('inpTestReason').value || '').trim();
+      const mod = (document.getElementById('inpTestMod').value || '').trim();
+      enqueueBanAlert({
+        userName: user,
+        login: user.toLowerCase(),
+        reason,
+        moderator: mod
+      });
+    }
+
+    function buildObsUrl(mode) {
+      const p = new URLSearchParams();
+      p.set('obs', '1');
+      if (!CONFIG.soundEnabled || CONFIG.volume <= 0) {
+        p.set('sound', '0');
+      } else if (Math.abs(CONFIG.volume - 1.0) > 0.01) {
+        p.set('volume', CONFIG.volume.toFixed(2));
+      }
+      const base = mode === 'github'
+        ? 'https://christophriemer93-stack.github.io/doppelxpstreamoverlay/gentlemen_hausverbot_ban.html'
+        : 'http://127.0.0.1:8790/gentlemen_hausverbot_ban.html';
+      return `${base}?${p.toString()}`;
+    }
+
+    function refreshObsUrls() {
+      const el = document.getElementById('obsUrlPreview');
+      if (el) el.textContent = buildObsUrl('local');
+    }
+
+    async function copyObsUrl(mode) {
+      const full = buildObsUrl(mode);
+      try {
+        await navigator.clipboard.writeText(full);
+        const el = document.getElementById('obsUrlPreview');
+        if (el) {
+          el.textContent = 'Kopiert: ' + full;
+          setTimeout(refreshObsUrls, 2500);
+        }
+      } catch (_) {}
+    }
+
+    window.HausverbotBan = {
+      enqueueBanAlert,
+      clearBanQueue,
+      handleIncomingSbEvent,
+      parseBanPayload,
+      triggerTestBan,
+      getQueueLength: () => banQueue.length
+    };
+
+    refreshObsUrls();
+    connectStreamerbot();
+  </script>
+</body>
+</html>
