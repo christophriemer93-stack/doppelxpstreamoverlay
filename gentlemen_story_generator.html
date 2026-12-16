@@ -585,8 +585,8 @@
       text-align: center;
       padding: 0 6px;
     }
-    .sticker-guide-slot.slot1 { top: 39.2%; }
-    .sticker-guide-slot.slot2 { top: 68.7%; }
+    .sticker-guide-slot.slot1 { top: 39.7%; }
+    .sticker-guide-slot.slot2 { top: 69.5%; }
 
     .yt-dual-box {
       margin-top: 10px;
@@ -3391,208 +3391,354 @@ im Salon.</textarea>
       return sliced;
     }
 
+    function drawSalonEmeraldBackdrop() {
+      // Typischer DOPPEL XP British Racing Green & Gold Salon-Hintergrund
+      const base = ctx.createRadialGradient(STORY_W * 0.5, STORY_H * 0.36, 40, STORY_W * 0.5, STORY_H * 0.44, 1180);
+      base.addColorStop(0, '#215939');
+      base.addColorStop(0.38, '#133b24');
+      base.addColorStop(0.75, '#0a2214');
+      base.addColorStop(1, '#05110a');
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, STORY_W, STORY_H);
+
+      // Dezente vertikale Lichtsäule in der Mitte
+      const beam = ctx.createLinearGradient(0, 0, STORY_W, 0);
+      beam.addColorStop(0, 'rgba(6, 18, 12, 0.35)');
+      beam.addColorStop(0.5, 'rgba(46, 116, 74, 0.22)');
+      beam.addColorStop(1, 'rgba(6, 18, 12, 0.35)');
+      ctx.fillStyle = beam;
+      ctx.fillRect(0, 0, STORY_W, STORY_H);
+
+      // Feines Art-Deco Rautenmuster (Salon-Tapete)
+      ctx.save();
+      ctx.strokeStyle = 'rgba(240, 213, 126, 0.045)';
+      ctx.lineWidth = 1.2;
+      const step = 120;
+      for (let x = -STORY_H; x < STORY_W + STORY_H; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + STORY_H * 0.65, STORY_H);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x - STORY_H * 0.65, STORY_H);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Warmer Goldstaub / Bokeh-Partikel im Hintergrund
+      const dustSeeds = [
+        [0.14, 0.16, 3.2, 0.28], [0.86, 0.14, 2.8, 0.26], [0.22, 0.32, 2.2, 0.20],
+        [0.82, 0.28, 3.5, 0.24], [0.11, 0.56, 2.6, 0.22], [0.91, 0.52, 2.4, 0.20],
+        [0.18, 0.84, 3.0, 0.24], [0.84, 0.86, 3.4, 0.28], [0.50, 0.11, 2.5, 0.22]
+      ];
+      dustSeeds.forEach(([px, py, r, alpha]) => {
+        const gx = STORY_W * px;
+        const gy = STORY_H * py;
+        const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, r * 6);
+        glow.addColorStop(0, `rgba(245, 215, 127, ${alpha})`);
+        glow.addColorStop(1, 'rgba(245, 215, 127, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(gx, gy, r * 6, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Dezente äußere Rand-Vignette (bewahrt das satte Smaragdgrün innen)
+      const edgeVig = ctx.createRadialGradient(STORY_W * 0.5, STORY_H * 0.45, STORY_W * 0.36, STORY_W * 0.5, STORY_H * 0.45, STORY_W * 1.12);
+      edgeVig.addColorStop(0, 'rgba(0,0,0,0)');
+      edgeVig.addColorStop(1, 'rgba(2, 8, 4, 0.46)');
+      ctx.fillStyle = edgeVig;
+      ctx.fillRect(0, 0, STORY_W, STORY_H);
+    }
+
+    function drawSalonDoubleFrame() {
+      const m1 = 26;
+      const m2 = 36;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.62)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(m1, m1, STORY_W - m1 * 2, STORY_H - m1 * 2);
+
+      ctx.strokeStyle = 'rgba(245, 215, 127, 0.28)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(m2, m2, STORY_W - m2 * 2, STORY_H - m2 * 2);
+
+      // Art-Deco Eck-Ornamente
+      const fl = 28;
+      ctx.strokeStyle = '#f5df9e';
+      ctx.lineWidth = 3.5;
+      const corners = [
+        [m1, m1, 1, 1],
+        [STORY_W - m1, m1, -1, 1],
+        [m1, STORY_H - m1, 1, -1],
+        [STORY_W - m1, STORY_H - m1, -1, -1]
+      ];
+      corners.forEach(([cx, cy, sx, sy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + sx * fl, cy);
+        ctx.lineTo(cx, cy);
+        ctx.lineTo(cx, cy + sy * fl);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
     function renderYouTubeDualTemplate() {
       normalizeYtState();
-      renderFullBleedBackground();
+      const hasCustomMedia = Boolean(getActiveBgMedia());
+      if (hasCustomMedia) {
+        renderFullBleedBackground();
+        const emeraldTint = ctx.createLinearGradient(0, 0, 0, STORY_H);
+        emeraldTint.addColorStop(0, 'rgba(8, 28, 16, 0.62)');
+        emeraldTint.addColorStop(0.5, 'rgba(11, 36, 21, 0.42)');
+        emeraldTint.addColorStop(1, 'rgba(6, 18, 11, 0.72)');
+        ctx.fillStyle = emeraldTint;
+        ctx.fillRect(0, 0, STORY_W, STORY_H);
+      } else {
+        drawSalonEmeraldBackdrop();
+      }
 
-      const frameWash = ctx.createLinearGradient(0, 0, 0, STORY_H);
-      frameWash.addColorStop(0, 'rgba(4, 9, 5, 0.56)');
-      frameWash.addColorStop(0.5, 'rgba(4, 9, 5, 0.24)');
-      frameWash.addColorStop(1, 'rgba(4, 9, 5, 0.68)');
-      ctx.fillStyle = frameWash;
-      ctx.fillRect(0, 0, STORY_W, STORY_H);
+      drawSalonDoubleFrame();
 
       const profile = getTypographyProfile();
       const kickerText = (state.kicker || '').trim().toUpperCase();
       const headlineRaw = (state.headline || 'Aktuell auf YouTube.').trim();
       const headlineText = profile.headlineUpper ? headlineRaw.toUpperCase() : headlineRaw;
       const footerText = (state.brandFooter || '').trim();
-      const goldColor = state.accentMode === 'white' ? 'rgba(255, 255, 255, 0.90)' : '#f0d57e';
+      const goldColor = state.accentMode === 'white' ? '#ffffff' : '#f5d77f';
       const centerX = STORY_W / 2;
 
+      // Präsenter DOPPEL XP Header (y = 258 .. 384)
       ctx.save();
       ctx.textBaseline = 'top';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 4;
 
       if (kickerText) {
-        ctx.font = profile.kickerFont;
+        ctx.font = '800 26px "Cinzel", Georgia, serif';
         ctx.fillStyle = goldColor;
-        drawTrackedText(kickerText, centerX, 274, 4.2, 'center');
+        const ornamented = `⚜   ${kickerText}   ⚜`;
+        drawTrackedText(ornamented, centerX, 258, 3.6, 'center');
       }
 
-      const hdrSize = Math.max(44, Math.min(58, Math.round(state.fontSize * 0.66)));
+      const hdrSize = Math.max(48, Math.min(64, Math.round(state.fontSize * 0.72)));
       const hdrFont = profile.headlineFont.replace(/\d+px/, `${hdrSize}px`);
       ctx.font = hdrFont;
       ctx.fillStyle = '#ffffff';
-      const hdrLine = wrapCanvasLinesClamped(headlineText.replace(/\n+/g, ' '), STORY_W - SAFE_SIDE * 2, 1)[0] || '';
-      drawTrackedText(hdrLine, centerX, kickerText ? 312 : 284, Math.min(2, Math.max(-0.5, profile.headlineTracking)), 'center');
+      const hdrLine = wrapCanvasLinesClamped(headlineText.replace(/\n+/g, ' '), STORY_W - 140, 1)[0] || '';
+      drawTrackedText(hdrLine, centerX, kickerText ? 298 : 272, Math.min(2, Math.max(-0.5, profile.headlineTracking)), 'center');
 
+      // Goldene Trennlinie + Raute unter Headline
       ctx.shadowBlur = 0;
-      ctx.fillStyle = state.accentMode === 'white' ? 'rgba(255,255,255,0.45)' : 'rgba(240, 213, 126, 0.62)';
-      ctx.fillRect(centerX - 58, 386, 116, 2);
+      const divGrad = ctx.createLinearGradient(centerX - 180, 378, centerX + 180, 378);
+      divGrad.addColorStop(0, 'rgba(245, 215, 127, 0)');
+      divGrad.addColorStop(0.5, 'rgba(245, 215, 127, 0.85)');
+      divGrad.addColorStop(1, 'rgba(245, 215, 127, 0)');
+      ctx.fillStyle = divGrad;
+      ctx.fillRect(centerX - 180, 378, 360, 2);
       ctx.restore();
 
-      const cardX = SAFE_SIDE;
-      const cardW = STORY_W - SAFE_SIDE * 2;
-      const cardH = 536;
-      const cardYs = [412, 974];
+      // Zwei größere, präsentere British-Racing-Green Video-Cards (936 x 546 px)
+      const cardX = 72;
+      const cardW = 936;
+      const cardH = 546;
+      const cardYs = [398, 970];
 
       cardYs.forEach((cardY, idx) => {
         const video = state.ytVideos[idx] || DEFAULT_YT_VIDEOS[idx];
         const isFirst = idx === 0;
 
+        // Kräftiger Schatten + satter grüner Salon-Verlauf
         ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
-        ctx.shadowBlur = 32;
+        ctx.shadowColor = isFirst ? 'rgba(0, 0, 0, 0.72)' : 'rgba(0, 0, 0, 0.62)';
+        ctx.shadowBlur = isFirst ? 38 : 28;
         ctx.shadowOffsetY = 14;
         drawRoundedRectPath(cardX, cardY, cardW, cardH, 20);
         const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
-        cardGrad.addColorStop(0, 'rgba(14, 30, 18, 0.92)');
-        cardGrad.addColorStop(1, 'rgba(7, 15, 9, 0.95)');
+        cardGrad.addColorStop(0, '#143822');
+        cardGrad.addColorStop(0.45, '#0e2818');
+        cardGrad.addColorStop(1, '#08180f');
         ctx.fillStyle = cardGrad;
         ctx.fill();
         ctx.restore();
 
+        // Edler Gold-Bevel-Rahmen
         ctx.save();
         drawRoundedRectPath(cardX, cardY, cardW, cardH, 20);
-        ctx.strokeStyle = isFirst ? 'rgba(240, 213, 126, 0.54)' : 'rgba(200, 168, 75, 0.34)';
-        ctx.lineWidth = isFirst ? 2 : 1.5;
+        const rimGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+        rimGrad.addColorStop(0, isFirst ? 'rgba(245, 223, 158, 0.92)' : 'rgba(212, 175, 55, 0.65)');
+        rimGrad.addColorStop(0.5, 'rgba(200, 168, 75, 0.42)');
+        rimGrad.addColorStop(1, isFirst ? 'rgba(245, 223, 158, 0.72)' : 'rgba(212, 175, 55, 0.48)');
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = isFirst ? 2.4 : 1.8;
         ctx.stroke();
         ctx.restore();
 
-        const pad = 24;
-        const thumbX = cardX + pad;
+        const pad = 22;
+        const thumbX = cardX + pad; // 94
         const thumbY = cardY + pad;
-        const thumbW = 496;
-        const thumbH = 279;
+        const thumbW = 544; // Exakt 16:9 mit 306px Höhe!
+        const thumbH = 306;
+
+        // Schatten hinter Thumbnail für mehr Tiefe/Präsenz
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.58)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 8;
+        drawRoundedRectPath(thumbX, thumbY, thumbW, thumbH, 12);
+        ctx.fillStyle = '#07140c';
+        ctx.fill();
+        ctx.restore();
 
         ctx.save();
         drawRoundedRectPath(thumbX, thumbY, thumbW, thumbH, 12);
         ctx.clip();
         const thumbImg = ytThumbCache.get(video.id);
         if (thumbImg) {
-          ctx.filter = getCanvasFilterString();
+          ctx.filter = hasCustomMedia ? getCanvasFilterString() : 'contrast(1.04) saturate(1.06)';
           drawCoverImage(thumbImg, thumbX, thumbY, thumbW, thumbH, 100, 0, 0);
           ctx.filter = 'none';
         } else {
           const ph = ctx.createLinearGradient(thumbX, thumbY, thumbX + thumbW, thumbY + thumbH);
-          ph.addColorStop(0, '#162f1c');
-          ph.addColorStop(1, '#09140c');
+          ph.addColorStop(0, '#1a492d');
+          ph.addColorStop(1, '#0b2114');
           ctx.fillStyle = ph;
           ctx.fillRect(thumbX, thumbY, thumbW, thumbH);
-          ctx.fillStyle = 'rgba(240, 213, 126, 0.5)';
-          ctx.font = '700 32px "Montserrat", sans-serif';
+          ctx.fillStyle = 'rgba(245, 215, 127, 0.65)';
+          ctx.font = '700 38px "Montserrat", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('▶', thumbX + thumbW / 2, thumbY + thumbH / 2);
         }
 
-        const pillShade = ctx.createLinearGradient(thumbX, thumbY, thumbX, thumbY + 72);
-        pillShade.addColorStop(0, 'rgba(4, 9, 5, 0.55)');
-        pillShade.addColorStop(1, 'rgba(4, 9, 5, 0)');
+        const pillShade = ctx.createLinearGradient(thumbX, thumbY, thumbX, thumbY + 76);
+        pillShade.addColorStop(0, 'rgba(4, 12, 7, 0.52)');
+        pillShade.addColorStop(1, 'rgba(4, 12, 7, 0)');
         ctx.fillStyle = pillShade;
-        ctx.fillRect(thumbX, thumbY, thumbW, 72);
+        ctx.fillRect(thumbX, thumbY, thumbW, 76);
         ctx.restore();
 
+        // Goldener 3D-Rahmen um Thumbnail
         ctx.save();
         drawRoundedRectPath(thumbX, thumbY, thumbW, thumbH, 12);
-        ctx.strokeStyle = 'rgba(240, 213, 126, 0.36)';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = isFirst ? 'rgba(245, 223, 158, 0.72)' : 'rgba(212, 175, 55, 0.52)';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
         ctx.restore();
 
+        // Gold-Badge links oben auf Thumbnail
         const badgeTxt = isFirst ? 'NEU #1' : 'VIDEO #2';
         ctx.save();
-        ctx.font = '800 16px "Montserrat", sans-serif';
-        const pillW = ctx.measureText(badgeTxt).width + 26;
-        const pillH = 30;
+        ctx.font = '800 17px "Montserrat", sans-serif';
+        const pillW = ctx.measureText(badgeTxt).width + 28;
+        const pillH = 32;
         drawRoundedRectPath(thumbX + 12, thumbY + 12, pillW, pillH, 999);
         if (isFirst) {
-          ctx.fillStyle = '#f0d57e';
+          const badgeGrad = ctx.createLinearGradient(thumbX + 12, thumbY + 12, thumbX + 12, thumbY + 44);
+          badgeGrad.addColorStop(0, '#fcedbe');
+          badgeGrad.addColorStop(0.55, '#f0d57e');
+          badgeGrad.addColorStop(1, '#c8a24b');
+          ctx.fillStyle = badgeGrad;
           ctx.fill();
-          ctx.fillStyle = '#071008';
+          ctx.fillStyle = '#06120c';
         } else {
-          ctx.fillStyle = 'rgba(7, 16, 8, 0.90)';
+          ctx.fillStyle = 'rgba(7, 22, 13, 0.92)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(240, 213, 126, 0.72)';
-          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#f0d57e';
+          ctx.lineWidth = 1.4;
           ctx.stroke();
-          ctx.fillStyle = '#f0d57e';
+          ctx.fillStyle = '#f5d77f';
         }
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(badgeTxt, thumbX + 12 + pillW / 2, thumbY + 12 + pillH / 2 + 1);
         ctx.restore();
 
-        const metaX = thumbX + thumbW + 24;
-        const metaW = cardX + cardW - pad - metaX;
+        // Rechte Spalte: Datum + Präsenter Titel (ohne redundantes @d0ppelxp, mittig ausgerichtet)
+        const metaX = thumbX + thumbW + 24; // 662
+        const metaW = cardX + cardW - pad - metaX; // 324
         ctx.save();
         ctx.textBaseline = 'top';
         ctx.textAlign = 'left';
 
-        const dateTag = `${String(video.dateLabel || '@d0ppelxp').toUpperCase()}`;
-        ctx.font = '800 18px "Montserrat", sans-serif';
-        ctx.fillStyle = goldColor;
-        drawTrackedText(dateTag, metaX, thumbY + 6, 1.8, 'left');
-
-        const cleanTitle = String(video.title || 'YouTube Video (@d0ppelxp)').trim();
-        let chosenSize = 28;
+        const dateTag = `${String(video.dateLabel || '').trim().toUpperCase()}`;
+        const cleanTitle = String(video.title || 'YouTube Video').trim();
+        let chosenSize = 31;
         let titleLines = [];
-        for (const sz of [28, 25, 22]) {
-          ctx.font = `700 ${sz}px "Montserrat", sans-serif`;
+        for (const sz of [31, 27, 24]) {
+          ctx.font = `800 ${sz}px "Montserrat", sans-serif`;
           const wrapped = wrapCanvasLines(cleanTitle, metaW).filter(Boolean);
           chosenSize = sz;
-          if (wrapped.length <= 4) {
+          if (wrapped.length <= 5) {
             titleLines = wrapped;
             break;
           }
-          if (sz === 22) titleLines = wrapCanvasLinesClamped(cleanTitle, metaW, 4);
+          if (sz === 24) titleLines = wrapCanvasLinesClamped(cleanTitle, metaW, 5);
         }
 
-        const titleLineH = Math.round(chosenSize * 1.28);
-        ctx.font = `700 ${chosenSize}px "Montserrat", sans-serif`;
+        const titleLineH = Math.round(chosenSize * 1.26);
+        const dateH = dateTag ? 34 : 0;
+        const blockH = dateH + titleLines.length * titleLineH;
+        let ty = thumbY + Math.max(8, Math.round((thumbH - blockH) / 2));
+
+        if (dateTag) {
+          ctx.font = '800 18px "Montserrat", sans-serif';
+          ctx.fillStyle = goldColor;
+          drawTrackedText(dateTag, metaX, ty, 1.8, 'left');
+          ty += dateH;
+        }
+
+        ctx.font = `800 ${chosenSize}px "Montserrat", sans-serif`;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+        ctx.shadowBlur = 10;
         ctx.fillStyle = '#ffffff';
-        let ty = thumbY + 42;
         for (const tl of titleLines) {
           ctx.fillText(tl, metaX, ty);
           ty += titleLineH;
         }
-
-        ctx.font = '600 18px "Montserrat", sans-serif';
-        ctx.fillStyle = 'rgba(244, 237, 217, 0.62)';
-        ctx.fillText('▶  youtube.com/@d0ppelxp', metaX, thumbY + thumbH - 26);
         ctx.restore();
 
+        // Großes ruhiges Smaragd-Samtfeld für IG Link-Sticker (892 x 178 px)
         const dockX = cardX + pad;
-        const dockY = cardY + 324;
+        const dockY = cardY + 346;
         const dockW = cardW - pad * 2;
-        const dockH = 186;
+        const dockH = 178;
 
         ctx.save();
         drawRoundedRectPath(dockX, dockY, dockW, dockH, 14);
-        ctx.fillStyle = 'rgba(4, 9, 5, 0.56)';
+        const dockFill = ctx.createLinearGradient(dockX, dockY, dockX, dockY + dockH);
+        dockFill.addColorStop(0, 'rgba(6, 20, 12, 0.74)');
+        dockFill.addColorStop(1, 'rgba(4, 14, 8, 0.88)');
+        ctx.fillStyle = dockFill;
         ctx.fill();
         if (state.ytStickerFrame) {
           ctx.setLineDash([10, 8]);
-          ctx.strokeStyle = 'rgba(240, 213, 126, 0.32)';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(245, 215, 127, 0.42)';
+          ctx.lineWidth = 1.6;
           ctx.stroke();
         } else {
-          ctx.strokeStyle = 'rgba(200, 168, 75, 0.14)';
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(212, 175, 55, 0.22)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         }
         ctx.restore();
       });
 
+      // Präsenter Handle-Footer zwischen Goldlinien
       if (footerText) {
+        const footY = SAFE_BOTTOM - 42;
         ctx.save();
-        ctx.font = '700 22px "Montserrat", sans-serif';
-        ctx.fillStyle = state.accentMode === 'white' ? 'rgba(255, 255, 255, 0.72)' : 'rgba(240, 213, 126, 0.84)';
-        ctx.textBaseline = 'top';
-        drawTrackedText(footerText.toUpperCase(), centerX, SAFE_BOTTOM - 44, 3.2, 'center');
+        ctx.font = '800 22px "Cinzel", Georgia, serif';
+        ctx.fillStyle = state.accentMode === 'white' ? 'rgba(255, 255, 255, 0.88)' : '#f5d77f';
+        ctx.textBaseline = 'middle';
+        const fTxt = footerText.toUpperCase();
+        drawTrackedText(fTxt, centerX, footY + 10, 3.8, 'center');
+        const tw = ctx.measureText(fTxt).width + fTxt.length * 3.8;
+        ctx.fillStyle = 'rgba(245, 215, 127, 0.36)';
+        ctx.fillRect(centerX - tw / 2 - 90, footY + 9, 68, 1.5);
+        ctx.fillRect(centerX + tw / 2 + 22, footY + 9, 68, 1.5);
         ctx.restore();
       }
     }
