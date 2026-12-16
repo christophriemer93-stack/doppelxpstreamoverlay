@@ -560,6 +560,66 @@
     }
     .sticker-guide.hidden { display: none; }
 
+    .sticker-guide-dual {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .sticker-guide-dual.hidden { display: none; }
+    .sticker-guide-slot {
+      position: absolute;
+      left: 14%;
+      width: 72%;
+      height: 7.4%;
+      border: 1.5px dashed rgba(240, 213, 126, 0.85);
+      border-radius: 10px;
+      background: rgba(8, 17, 10, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold-hi);
+      font-size: 8.2px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 0 6px;
+    }
+    .sticker-guide-slot.slot1 { top: 39.2%; }
+    .sticker-guide-slot.slot2 { top: 68.7%; }
+
+    .yt-dual-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: rgba(5, 11, 6, 0.78);
+      border: 1px solid rgba(200, 168, 75, 0.38);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .yt-dual-box.active { display: flex; }
+    .yt-slot-card {
+      padding: 8px;
+      border-radius: 7px;
+      background: rgba(14, 28, 17, 0.75);
+      border: 1px solid rgba(200, 168, 75, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .yt-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+    }
+
     .stage-caption {
       font-size: 11px;
       color: var(--dim);
@@ -1114,6 +1174,7 @@
             <button class="chip-btn" data-layout="editorial" onclick="setLayoutPreset('editorial')">02 &middot; Hairline Frame</button>
             <button class="chip-btn" data-layout="cinema" onclick="setLayoutPreset('cinema')">03 &middot; Lower Third</button>
             <button class="chip-btn" data-layout="card" onclick="setLayoutPreset('card')">04 &middot; Galerie Card</button>
+            <button class="chip-btn" data-layout="yt_dual" onclick="setLayoutPreset('yt_dual')" style="grid-column:1 / -1;">05 &middot; 2&times; YouTube Videos (+ Link-Sticker Platz)</button>
           </div>
 
           <div class="field">
@@ -1160,6 +1221,7 @@
             <button class="idea-pill" onclick="applyIdeaPreset('live')">🔴 Live</button>
             <button class="idea-pill" onclick="applyPodcastLiveIdea()">🎙️ Podcast</button>
             <button class="idea-pill" onclick="applyIdeaPreset('youtube')">🎬 YouTube</button>
+            <button class="idea-pill" onclick="applyYouTubeDualPreset()">📺 2× YouTube</button>
             <button class="idea-pill" onclick="applyIdeaPreset('quote')">💬 Zitat</button>
             <button class="idea-pill" onclick="applyIdeaPreset('clean_one')">✨ 1 Satz</button>
           </div>
@@ -1183,6 +1245,45 @@ im Salon.</textarea>
           <div class="field">
             <label>@Handle unten (optional)</label>
             <input type="text" id="brandFooterInput" value="@d0ppelxp" oninput="onProfileHandleEdit()" placeholder="z.B. @d0ppelxp, @chris oder leer">
+          </div>
+
+          <!-- 2x YOUTUBE LIVE-FEED PANEL (ERSCHEINT BEI LAYOUT 05 · 2x YOUTUBE) -->
+          <div class="yt-dual-box" id="ytDualBox">
+            <div class="yt-slot-head">
+              <span><i class="fa-brands fa-youtube"></i> Neueste 2 Videos (@d0ppelxp)</span>
+              <button class="btn small" type="button" id="btnFetchYtDual" onclick="fetchLatestYouTubeVideos(true)" title="Neueste Videos live von YouTube laden">
+                <i class="fa-solid fa-rotate"></i> Neu laden
+              </button>
+            </div>
+            <div id="ytDualStatus" style="font-size:10.5px; color:var(--dim);">Bereit · klicke „Neu laden“ oder Template 05</div>
+            <div class="row-2" style="margin-top:0;">
+              <label class="toggle-pill" style="justify-content:center; padding:5px 6px; font-size:10px;">
+                <input type="checkbox" id="ytIgnoreShortsChk" checked onchange="onYtOptionsChange()">
+                <span>Ohne Shorts</span>
+              </label>
+              <label class="toggle-pill" style="justify-content:center; padding:5px 6px; font-size:10px;">
+                <input type="checkbox" id="ytStickerFrameChk" checked onchange="onYtOptionsChange()">
+                <span>Sticker-Rahmen</span>
+              </label>
+            </div>
+
+            <div class="yt-slot-card">
+              <div class="yt-slot-head">
+                <span>Video #1 (Oben)</span>
+                <button class="btn small" type="button" onclick="copyYtSlotLink(0)"><i class="fa-solid fa-link"></i> Link 1</button>
+              </div>
+              <select class="ctrl-select" id="ytSlot1Select" onchange="onYtSelectSlot(0, this.value)"></select>
+              <input type="text" id="ytTitle1Input" oninput="onYtTitleEdit(0, this.value)" placeholder="Titel Video #1">
+            </div>
+
+            <div class="yt-slot-card">
+              <div class="yt-slot-head">
+                <span>Video #2 (Unten)</span>
+                <button class="btn small" type="button" onclick="copyYtSlotLink(1)"><i class="fa-solid fa-link"></i> Link 2</button>
+              </div>
+              <select class="ctrl-select" id="ytSlot2Select" onchange="onYtSelectSlot(1, this.value)"></select>
+              <input type="text" id="ytTitle2Input" oninput="onYtTitleEdit(1, this.value)" placeholder="Titel Video #2">
+            </div>
           </div>
         </section>
 
@@ -1309,6 +1410,10 @@ im Salon.</textarea>
           <div class="sticker-guide hidden" id="stickerGuide">
             Platz für IG Link / Umfrage-Sticker
           </div>
+          <div class="sticker-guide-dual hidden" id="stickerGuideDual">
+            <div class="sticker-guide-slot slot1">🔗 IG Link-Sticker #1 (Neuestes Video)</div>
+            <div class="sticker-guide-slot slot2">🔗 IG Link-Sticker #2 (2. Video)</div>
+          </div>
         </div>
       </div>
 
@@ -1358,6 +1463,14 @@ im Salon.</textarea>
     const SAFE_BOTTOM = 1580; // 1920 - 340
     const SAFE_SIDE = 82;
     const DEFAULT_RSS_URL = 'https://anchor.fm/s/ffc0bf0c/podcast/rss';
+    const YT_CHANNEL_ID = 'UCQPz5UN1QnXxcNUcqc_I81g';
+    const YT_RSS_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
+    const YT_RSS_PROXY_BASE = 'https://respawn-podcast-proxy.d0ppelxp.workers.dev/?url=';
+    const YT_FEED_CACHE_KEY = 'gentlemen_story_yt_feed_v1';
+    const DEFAULT_YT_VIDEOS = [
+      { id: 'tjlcmZ7A3BE', title: 'Toskana zwischen Traumleben, Eselrennen & Geheimtipps! - Reaction', dateLabel: '06. Dez. 2026', link: 'https://www.youtube.com/watch?v=tjlcmZ7A3BE', isShort: false },
+      { id: '5-Gm8XkND74', title: 'Polarbahn, Permafrost & 12h zu Fuß zum Arzt! - Reaction', dateLabel: '05. Dez. 2026', link: 'https://www.youtube.com/watch?v=5-Gm8XkND74', isShort: false }
+    ];
     const STORAGE_KEY = 'gentlemen_story_studio_v3';
     const HANDLES_KEY = 'gentlemen_story_profile_handles_v1';
     const SYNC_SLOT_KEY = 'gentlemen_story_sync_slot_v1';
@@ -1429,11 +1542,19 @@ im Salon.</textarea>
       photoOffsetY: 0,
       textOffsetY: 0,
       dragMode: 'photo',
+      ytIgnoreShorts: true,
+      ytStickerFrame: true,
+      ytVideos: DEFAULT_YT_VIDEOS.map(v => Object.assign({}, v)),
       imageId: '',
       updatedAt: 0
     };
 
     const state = Object.assign({}, DEFAULT_STATE);
+    let ytFeedPool = DEFAULT_YT_VIDEOS.map(v => Object.assign({}, v));
+    let ytLiveFetched = false;
+    let ytFetchBusy = false;
+    const ytThumbCache = new Map();
+    const ytThumbInFlight = new Map();
 
     let activeSyncSlot = 'salon';
     let DEVICE_ID = '';
@@ -1511,10 +1632,14 @@ im Salon.</textarea>
 
       // Lokales Bild ggf. aus IndexedDB wiederherstellen
       await restoreLocalImageIfMatching();
+      loadCachedYtFeed();
       renderStoryCanvas();
 
       // Danach direkt Cloud-Sync prüfen & Start-Polling aktivieren
       await syncOnStartup();
+      if (state.layout === 'yt_dual') {
+        ensureYtDualReady(false);
+      }
       startCloudPolling();
     });
 
@@ -1682,6 +1807,15 @@ im Salon.</textarea>
         photoOffsetX: state.photoOffsetX,
         photoOffsetY: state.photoOffsetY,
         textOffsetY: state.textOffsetY,
+        ytIgnoreShorts: Boolean(state.ytIgnoreShorts),
+        ytStickerFrame: Boolean(state.ytStickerFrame),
+        ytVideos: (Array.isArray(state.ytVideos) ? state.ytVideos : DEFAULT_YT_VIDEOS).slice(0, 2).map(v => ({
+          id: String(v?.id || ''),
+          title: String(v?.title || ''),
+          dateLabel: String(v?.dateLabel || ''),
+          link: String(v?.link || ''),
+          isShort: Boolean(v?.isShort)
+        })),
         imageId: state.imageId || '',
         updatedAt: state.updatedAt || Date.now()
       };
@@ -1871,6 +2005,7 @@ im Salon.</textarea>
         }
 
         Object.assign(state, doc);
+        normalizeYtState();
         if (activeImage && targetImgId) {
           releaseActiveVideo();
           state.photoMode = 'image';
@@ -1881,6 +2016,8 @@ im Salon.</textarea>
         }
         saveLocalStateOnly();
         syncUiFromState();
+        updateGuides();
+        if (state.layout === 'yt_dual') ensureSelectedYtThumbnails();
         renderStoryCanvas();
 
         setSyncUiState('ok', 'Synced', renderCloudBoxInfo(meta, '<strong>☁ Aus Cloud geladen</strong>'));
@@ -2526,13 +2663,29 @@ im Salon.</textarea>
         state.textZone = 'bottom';
         state.textAlign = 'center';
         state.textOffsetY = 0;
+      } else if (layout === 'yt_dual') {
+        const curHl = (state.headline || '').trim();
+        if (!curHl || curHl === 'Heute Abend\nim Salon.' || curHl.startsWith('Gleich live') || curHl.startsWith('Wir sitzen')) {
+          state.kicker = 'NEU AUF YOUTUBE';
+          state.headline = 'Aktuell auf YouTube.';
+          state.subline = '';
+        }
+        state.textOffsetY = 0;
       } else {
         state.textOffsetY = 0;
       }
       state.updatedAt = Date.now();
       syncUiFromState();
+      updateGuides();
       renderStoryCanvas();
       saveState(false);
+      if (layout === 'yt_dual') {
+        ensureYtDualReady(false);
+        const box = document.getElementById('ytDualBox');
+        if (box && window.innerWidth > 920) {
+          requestAnimationFrame(() => box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+        }
+      }
     }
 
     function setTextZone(zone) {
@@ -2588,8 +2741,13 @@ im Salon.</textarea>
       const showStickerDesk = document.getElementById('toggleStickerSpace')?.checked;
       const showStickerMob = document.getElementById('toggleStickerSpaceMob')?.checked;
       const showSticker = Boolean(showStickerDesk || showStickerMob);
+      const isYtDual = state.layout === 'yt_dual';
       document.getElementById('safeOverlay').classList.toggle('hidden', !showSafe);
-      document.getElementById('stickerGuide').classList.toggle('hidden', !showSticker);
+      document.getElementById('stickerGuide').classList.toggle('hidden', !showSticker || isYtDual);
+      const dualGuide = document.getElementById('stickerGuideDual');
+      if (dualGuide) {
+        dualGuide.classList.toggle('hidden', !showSticker || !isYtDual);
+      }
     }
 
     function syncStickerCheckbox(checked) {
@@ -2687,6 +2845,331 @@ im Salon.</textarea>
       saveState(false);
     }
 
+    // ============================================================
+    // 2x YOUTUBE LIVE-FEED (RSS + CORS-SICHERE THUMBNAILS)
+    // ============================================================
+    function normalizeYtState() {
+      if (!Array.isArray(state.ytVideos) || state.ytVideos.length < 2) {
+        const cur0 = Array.isArray(state.ytVideos) && state.ytVideos[0] ? state.ytVideos[0] : DEFAULT_YT_VIDEOS[0];
+        const cur1 = Array.isArray(state.ytVideos) && state.ytVideos[1] ? state.ytVideos[1] : DEFAULT_YT_VIDEOS[1];
+        state.ytVideos = [Object.assign({}, DEFAULT_YT_VIDEOS[0], cur0), Object.assign({}, DEFAULT_YT_VIDEOS[1], cur1)];
+      }
+      if (state.ytIgnoreShorts === undefined) state.ytIgnoreShorts = true;
+      if (state.ytStickerFrame === undefined) state.ytStickerFrame = true;
+    }
+
+    function formatYtDateDe(pubStr) {
+      if (!pubStr) return '@d0ppelxp';
+      const normalized = /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(String(pubStr).trim())
+        ? String(pubStr).trim().replace(' ', 'T') + 'Z'
+        : String(pubStr).trim();
+      const ts = Date.parse(normalized);
+      if (!Number.isFinite(ts)) return '@d0ppelxp';
+      return new Date(ts).toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function loadCachedYtFeed() {
+      try {
+        const raw = localStorage.getItem(YT_FEED_CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed[0]?.id) {
+          ytFeedPool = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveCachedYtFeed(items) {
+      try {
+        if (Array.isArray(items) && items.length > 0) {
+          localStorage.setItem(YT_FEED_CACHE_KEY, JSON.stringify(items.slice(0, 15)));
+        }
+      } catch (e) {}
+    }
+
+    function extractYtVideoId(raw) {
+      const m = String(raw || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/|yt:video:)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function parseYouTubeAtomXml(xmlText) {
+      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      const entries = Array.from(doc.querySelectorAll('entry'));
+      if (!entries.length) return [];
+      return entries.map((entry) => {
+        const vidNode = entry.getElementsByTagNameNS('*', 'videoId')[0]?.textContent?.trim() || '';
+        const href = entry.querySelector('link[rel="alternate"]')?.getAttribute('href')?.trim() || '';
+        const id = vidNode || extractYtVideoId(href) || extractYtVideoId(entry.querySelector('id')?.textContent || '');
+        const title = entry.querySelector('title')?.textContent?.trim() || 'Neues Video (@d0ppelxp)';
+        const pub = entry.querySelector('published')?.textContent?.trim() || entry.querySelector('updated')?.textContent?.trim() || '';
+        const link = href || (id ? `https://www.youtube.com/watch?v=${id}` : '');
+        return {
+          id,
+          title,
+          dateLabel: formatYtDateDe(pub),
+          link,
+          isShort: /\/shorts\//i.test(href)
+        };
+      }).filter((v) => v.id);
+    }
+
+    function getFilteredYtPool() {
+      const pool = Array.isArray(ytFeedPool) && ytFeedPool.length ? ytFeedPool : DEFAULT_YT_VIDEOS;
+      if (state.ytIgnoreShorts) {
+        const longOnly = pool.filter((v) => !v.isShort);
+        if (longOnly.length >= 2) return longOnly;
+      }
+      return pool;
+    }
+
+    function pickLatestTwoIntoState(preserveTitles = false) {
+      normalizeYtState();
+      const chosen = getFilteredYtPool().slice(0, 2);
+      if (chosen.length === 1) chosen.push(DEFAULT_YT_VIDEOS[1]);
+      for (let idx = 0; idx < 2; idx++) {
+        const src = chosen[idx] || DEFAULT_YT_VIDEOS[idx];
+        const prev = state.ytVideos[idx];
+        const keepCustomTitle = preserveTitles && prev?.id === src.id && prev?.title;
+        state.ytVideos[idx] = {
+          id: src.id,
+          title: keepCustomTitle ? prev.title : src.title,
+          dateLabel: src.dateLabel || '@d0ppelxp',
+          link: src.link || `https://www.youtube.com/watch?v=${src.id}`,
+          isShort: Boolean(src.isShort)
+        };
+      }
+    }
+
+    async function fetchImageCorsBlob(url) {
+      const resp = await fetch(url, { mode: 'cors', cache: 'no-store' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const ct = resp.headers.get('content-type') || '';
+      if (ct && !ct.startsWith('image/')) throw new Error('Not image: ' + ct);
+      const blob = await resp.blob();
+      const objUrl = URL.createObjectURL(blob);
+      return await new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = (e) => { URL.revokeObjectURL(objUrl); reject(e); };
+        im.src = objUrl;
+      });
+    }
+
+    async function resolveCorsSafeYtThumbnail(videoId) {
+      if (!videoId) return null;
+      if (ytThumbCache.has(videoId)) return ytThumbCache.get(videoId);
+      if (ytThumbInFlight.has(videoId)) return ytThumbInFlight.get(videoId);
+
+      const p = (async () => {
+        const urls = [
+          `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+          `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`,
+          `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+        ];
+        for (const u of urls) {
+          try {
+            const im = await fetchImageCorsBlob(u);
+            ytThumbCache.set(videoId, im);
+            renderStoryCanvas();
+            return im;
+          } catch (e) {}
+        }
+        try {
+          const im = await fetchImageCorsBlob(`${YT_RSS_PROXY_BASE}${encodeURIComponent(urls[2])}`);
+          ytThumbCache.set(videoId, im);
+          renderStoryCanvas();
+          return im;
+        } catch (e) {}
+        return null;
+      })();
+
+      ytThumbInFlight.set(videoId, p);
+      try {
+        return await p;
+      } finally {
+        ytThumbInFlight.delete(videoId);
+      }
+    }
+
+    async function ensureSelectedYtThumbnails() {
+      normalizeYtState();
+      await Promise.all(state.ytVideos.map((v) => resolveCorsSafeYtThumbnail(v?.id)));
+      renderStoryCanvas();
+    }
+
+    async function fetchLatestYouTubeVideos(manual = false) {
+      if (ytFetchBusy) return;
+      ytFetchBusy = true;
+      const btn = document.getElementById('btnFetchYtDual');
+      const statusEl = document.getElementById('ytDualStatus');
+      const prevBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Lade...';
+      if (statusEl) statusEl.innerText = 'Lade @d0ppelxp Videos …';
+
+      let items = [];
+      let sourceLabel = '';
+      try {
+        const res = await fetch(`${YT_RSS_PROXY_BASE}${encodeURIComponent(YT_RSS_URL)}&_=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          items = parseYouTubeAtomXml(await res.text());
+          if (items.length) sourceLabel = 'Live YouTube RSS';
+        }
+      } catch (e) {}
+
+      if (!items.length) {
+        try {
+          const r2j = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(YT_RSS_URL)}&_=${Date.now()}`);
+          if (r2j.ok) {
+            const data = await r2j.json();
+            if (data?.status === 'ok' && Array.isArray(data.items) && data.items.length) {
+              items = data.items.map((it) => {
+                const link = it.link || '';
+                const id = extractYtVideoId(link) || extractYtVideoId(it.guid);
+                const rawTitle = String(it.title || 'Neues Video (@d0ppelxp)')
+                  .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
+                return {
+                  id,
+                  title: rawTitle,
+                  dateLabel: formatYtDateDe(it.pubDate),
+                  link: link || `https://www.youtube.com/watch?v=${id}`,
+                  isShort: /\/shorts\//i.test(link)
+                };
+              }).filter((v) => v.id);
+              if (items.length) sourceLabel = 'RSS2JSON Fallback';
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (items.length) {
+        ytFeedPool = items;
+        ytLiveFetched = true;
+        saveCachedYtFeed(items);
+        pickLatestTwoIntoState(false);
+        state.updatedAt = Date.now();
+        syncUiFromState();
+        await ensureSelectedYtThumbnails();
+        saveState(false);
+        if (statusEl) statusEl.innerText = `${sourceLabel} · ${items.length} Videos geladen (${state.ytVideos[0]?.dateLabel || 'aktuell'})`;
+        if (manual) showToast('Die 2 neuesten YouTube-Videos wurden geladen!');
+      } else {
+        if (statusEl) statusEl.innerText = 'Offline / Cache aktiv · zuletzt geladene Videos angezeigt';
+        await ensureSelectedYtThumbnails();
+        if (manual) showToast('Live-Feed nicht erreichbar – Cache aktiv.');
+      }
+
+      ytFetchBusy = false;
+      if (btn) btn.innerHTML = prevBtnHtml;
+    }
+
+    function ensureYtDualReady(force = false) {
+      if (!ytLiveFetched || force) {
+        fetchLatestYouTubeVideos(force);
+      } else {
+        ensureSelectedYtThumbnails();
+      }
+    }
+
+    function applyYouTubeDualPreset() {
+      const cfg = CREATOR_PROFILES[state.activeProfile] || CREATOR_PROFILES.salon;
+      state.layout = 'yt_dual';
+      state.kicker = 'NEU AUF YOUTUBE';
+      state.headline = 'Aktuell auf YouTube.';
+      state.subline = '';
+      state.brandFooter = profileHandles[state.activeProfile] !== undefined ? profileHandles[state.activeProfile] : cfg.defaultHandle;
+      state.textOffsetY = 0;
+      state.updatedAt = Date.now();
+      syncUiFromState();
+      updateGuides();
+      renderStoryCanvas();
+      saveState(false);
+      fetchLatestYouTubeVideos(true);
+    }
+
+    function onYtOptionsChange() {
+      state.ytIgnoreShorts = Boolean(document.getElementById('ytIgnoreShortsChk')?.checked);
+      state.ytStickerFrame = Boolean(document.getElementById('ytStickerFrameChk')?.checked);
+      pickLatestTwoIntoState(true);
+      state.updatedAt = Date.now();
+      syncUiFromState();
+      ensureSelectedYtThumbnails();
+      renderStoryCanvas();
+      saveState(false);
+    }
+
+    function onYtSelectSlot(slotIdx, videoId) {
+      normalizeYtState();
+      const found = getFilteredYtPool().find((v) => v.id === videoId) || ytFeedPool.find((v) => v.id === videoId);
+      if (!found) return;
+      state.ytVideos[slotIdx] = Object.assign({}, found);
+      state.updatedAt = Date.now();
+      syncUiFromState();
+      ensureSelectedYtThumbnails();
+      renderStoryCanvas();
+      saveState(false);
+    }
+
+    function onYtTitleEdit(slotIdx, value) {
+      normalizeYtState();
+      if (!state.ytVideos[slotIdx]) return;
+      state.ytVideos[slotIdx].title = value;
+      state.updatedAt = Date.now();
+      renderStoryCanvas();
+      saveState(false);
+    }
+
+    async function copyYtSlotLink(slotIdx) {
+      normalizeYtState();
+      const item = state.ytVideos[slotIdx];
+      const url = item?.link || (item?.id ? `https://www.youtube.com/watch?v=${item.id}` : 'https://www.youtube.com/@d0ppelxp/videos');
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast(`Link #${slotIdx + 1} kopiert: ${url}`);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(`Link #${slotIdx + 1} kopiert!`); } catch (_) { showToast(url); }
+        document.body.removeChild(ta);
+      }
+    }
+
+    function syncYtControlsUi() {
+      normalizeYtState();
+      const isDual = state.layout === 'yt_dual';
+      const box = document.getElementById('ytDualBox');
+      if (box) box.classList.toggle('active', isDual);
+      const chkShorts = document.getElementById('ytIgnoreShortsChk');
+      const chkFrame = document.getElementById('ytStickerFrameChk');
+      if (chkShorts) chkShorts.checked = Boolean(state.ytIgnoreShorts);
+      if (chkFrame) chkFrame.checked = Boolean(state.ytStickerFrame);
+
+      const pool = getFilteredYtPool();
+      [0, 1].forEach((idx) => {
+        const sel = document.getElementById(idx === 0 ? 'ytSlot1Select' : 'ytSlot2Select');
+        const inp = document.getElementById(idx === 0 ? 'ytTitle1Input' : 'ytTitle2Input');
+        const cur = state.ytVideos[idx] || DEFAULT_YT_VIDEOS[idx];
+        if (sel) {
+          sel.innerHTML = '';
+          const merged = pool.some((v) => v.id === cur.id) ? pool : [cur, ...pool];
+          merged.forEach((v, i) => {
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            const shortTag = v.isShort ? '[Short] ' : '';
+            opt.textContent = `${i + 1}. ${shortTag}${String(v.title || v.id).slice(0, 44)} (${v.dateLabel || ''})`;
+            sel.appendChild(opt);
+          });
+          sel.value = cur.id;
+        }
+        if (inp && document.activeElement !== inp) {
+          inp.value = cur.title || '';
+        }
+      });
+    }
+
     function syncUiFromState() {
       document.getElementById('photoZoomInput').value = state.photoZoom;
       document.getElementById('scrimInput').value = state.scrim;
@@ -2718,6 +3201,8 @@ im Salon.</textarea>
       document.getElementById('alignLeftBtn').classList.toggle('active', state.textAlign === 'left');
       document.getElementById('colorWhiteBtn').classList.toggle('active', state.accentMode === 'white');
       document.getElementById('colorGoldBtn').classList.toggle('active', state.accentMode === 'gold_kicker');
+      syncYtControlsUi();
+      updateGuides();
       updateLabels();
     }
 
@@ -2764,12 +3249,13 @@ im Salon.</textarea>
     }
 
     function drawRoundedRectPath(x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
       ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
       ctx.closePath();
     }
 
@@ -2873,6 +3359,12 @@ im Salon.</textarea>
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, STORY_W, STORY_H);
 
+      if (state.layout === 'yt_dual') {
+        renderYouTubeDualTemplate();
+        ctx.restore();
+        return;
+      }
+
       if (state.layout === 'card') {
         renderGalerieCardBackground();
       } else {
@@ -2885,6 +3377,224 @@ im Salon.</textarea>
 
       renderTypographyOverlay();
       ctx.restore();
+    }
+
+    function wrapCanvasLinesClamped(text, maxWidth, maxLines) {
+      const lines = wrapCanvasLines(text, maxWidth).filter(Boolean);
+      if (lines.length <= maxLines) return lines;
+      const sliced = lines.slice(0, maxLines);
+      let last = sliced[maxLines - 1];
+      while (last.length > 3 && ctx.measureText(last + '…').width > maxWidth) {
+        last = last.slice(0, -1).trimEnd();
+      }
+      sliced[maxLines - 1] = last + '…';
+      return sliced;
+    }
+
+    function renderYouTubeDualTemplate() {
+      normalizeYtState();
+      renderFullBleedBackground();
+
+      const frameWash = ctx.createLinearGradient(0, 0, 0, STORY_H);
+      frameWash.addColorStop(0, 'rgba(4, 9, 5, 0.56)');
+      frameWash.addColorStop(0.5, 'rgba(4, 9, 5, 0.24)');
+      frameWash.addColorStop(1, 'rgba(4, 9, 5, 0.68)');
+      ctx.fillStyle = frameWash;
+      ctx.fillRect(0, 0, STORY_W, STORY_H);
+
+      const profile = getTypographyProfile();
+      const kickerText = (state.kicker || '').trim().toUpperCase();
+      const headlineRaw = (state.headline || 'Aktuell auf YouTube.').trim();
+      const headlineText = profile.headlineUpper ? headlineRaw.toUpperCase() : headlineRaw;
+      const footerText = (state.brandFooter || '').trim();
+      const goldColor = state.accentMode === 'white' ? 'rgba(255, 255, 255, 0.90)' : '#f0d57e';
+      const centerX = STORY_W / 2;
+
+      ctx.save();
+      ctx.textBaseline = 'top';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 4;
+
+      if (kickerText) {
+        ctx.font = profile.kickerFont;
+        ctx.fillStyle = goldColor;
+        drawTrackedText(kickerText, centerX, 274, 4.2, 'center');
+      }
+
+      const hdrSize = Math.max(44, Math.min(58, Math.round(state.fontSize * 0.66)));
+      const hdrFont = profile.headlineFont.replace(/\d+px/, `${hdrSize}px`);
+      ctx.font = hdrFont;
+      ctx.fillStyle = '#ffffff';
+      const hdrLine = wrapCanvasLinesClamped(headlineText.replace(/\n+/g, ' '), STORY_W - SAFE_SIDE * 2, 1)[0] || '';
+      drawTrackedText(hdrLine, centerX, kickerText ? 312 : 284, Math.min(2, Math.max(-0.5, profile.headlineTracking)), 'center');
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = state.accentMode === 'white' ? 'rgba(255,255,255,0.45)' : 'rgba(240, 213, 126, 0.62)';
+      ctx.fillRect(centerX - 58, 386, 116, 2);
+      ctx.restore();
+
+      const cardX = SAFE_SIDE;
+      const cardW = STORY_W - SAFE_SIDE * 2;
+      const cardH = 536;
+      const cardYs = [412, 974];
+
+      cardYs.forEach((cardY, idx) => {
+        const video = state.ytVideos[idx] || DEFAULT_YT_VIDEOS[idx];
+        const isFirst = idx === 0;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+        ctx.shadowBlur = 32;
+        ctx.shadowOffsetY = 14;
+        drawRoundedRectPath(cardX, cardY, cardW, cardH, 20);
+        const cardGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+        cardGrad.addColorStop(0, 'rgba(14, 30, 18, 0.92)');
+        cardGrad.addColorStop(1, 'rgba(7, 15, 9, 0.95)');
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRectPath(cardX, cardY, cardW, cardH, 20);
+        ctx.strokeStyle = isFirst ? 'rgba(240, 213, 126, 0.54)' : 'rgba(200, 168, 75, 0.34)';
+        ctx.lineWidth = isFirst ? 2 : 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        const pad = 24;
+        const thumbX = cardX + pad;
+        const thumbY = cardY + pad;
+        const thumbW = 496;
+        const thumbH = 279;
+
+        ctx.save();
+        drawRoundedRectPath(thumbX, thumbY, thumbW, thumbH, 12);
+        ctx.clip();
+        const thumbImg = ytThumbCache.get(video.id);
+        if (thumbImg) {
+          ctx.filter = getCanvasFilterString();
+          drawCoverImage(thumbImg, thumbX, thumbY, thumbW, thumbH, 100, 0, 0);
+          ctx.filter = 'none';
+        } else {
+          const ph = ctx.createLinearGradient(thumbX, thumbY, thumbX + thumbW, thumbY + thumbH);
+          ph.addColorStop(0, '#162f1c');
+          ph.addColorStop(1, '#09140c');
+          ctx.fillStyle = ph;
+          ctx.fillRect(thumbX, thumbY, thumbW, thumbH);
+          ctx.fillStyle = 'rgba(240, 213, 126, 0.5)';
+          ctx.font = '700 32px "Montserrat", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('▶', thumbX + thumbW / 2, thumbY + thumbH / 2);
+        }
+
+        const pillShade = ctx.createLinearGradient(thumbX, thumbY, thumbX, thumbY + 72);
+        pillShade.addColorStop(0, 'rgba(4, 9, 5, 0.55)');
+        pillShade.addColorStop(1, 'rgba(4, 9, 5, 0)');
+        ctx.fillStyle = pillShade;
+        ctx.fillRect(thumbX, thumbY, thumbW, 72);
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRectPath(thumbX, thumbY, thumbW, thumbH, 12);
+        ctx.strokeStyle = 'rgba(240, 213, 126, 0.36)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+
+        const badgeTxt = isFirst ? 'NEU #1' : 'VIDEO #2';
+        ctx.save();
+        ctx.font = '800 16px "Montserrat", sans-serif';
+        const pillW = ctx.measureText(badgeTxt).width + 26;
+        const pillH = 30;
+        drawRoundedRectPath(thumbX + 12, thumbY + 12, pillW, pillH, 999);
+        if (isFirst) {
+          ctx.fillStyle = '#f0d57e';
+          ctx.fill();
+          ctx.fillStyle = '#071008';
+        } else {
+          ctx.fillStyle = 'rgba(7, 16, 8, 0.90)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(240, 213, 126, 0.72)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.fillStyle = '#f0d57e';
+        }
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(badgeTxt, thumbX + 12 + pillW / 2, thumbY + 12 + pillH / 2 + 1);
+        ctx.restore();
+
+        const metaX = thumbX + thumbW + 24;
+        const metaW = cardX + cardW - pad - metaX;
+        ctx.save();
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'left';
+
+        const dateTag = `${String(video.dateLabel || '@d0ppelxp').toUpperCase()}`;
+        ctx.font = '800 18px "Montserrat", sans-serif';
+        ctx.fillStyle = goldColor;
+        drawTrackedText(dateTag, metaX, thumbY + 6, 1.8, 'left');
+
+        const cleanTitle = String(video.title || 'YouTube Video (@d0ppelxp)').trim();
+        let chosenSize = 28;
+        let titleLines = [];
+        for (const sz of [28, 25, 22]) {
+          ctx.font = `700 ${sz}px "Montserrat", sans-serif`;
+          const wrapped = wrapCanvasLines(cleanTitle, metaW).filter(Boolean);
+          chosenSize = sz;
+          if (wrapped.length <= 4) {
+            titleLines = wrapped;
+            break;
+          }
+          if (sz === 22) titleLines = wrapCanvasLinesClamped(cleanTitle, metaW, 4);
+        }
+
+        const titleLineH = Math.round(chosenSize * 1.28);
+        ctx.font = `700 ${chosenSize}px "Montserrat", sans-serif`;
+        ctx.fillStyle = '#ffffff';
+        let ty = thumbY + 42;
+        for (const tl of titleLines) {
+          ctx.fillText(tl, metaX, ty);
+          ty += titleLineH;
+        }
+
+        ctx.font = '600 18px "Montserrat", sans-serif';
+        ctx.fillStyle = 'rgba(244, 237, 217, 0.62)';
+        ctx.fillText('▶  youtube.com/@d0ppelxp', metaX, thumbY + thumbH - 26);
+        ctx.restore();
+
+        const dockX = cardX + pad;
+        const dockY = cardY + 324;
+        const dockW = cardW - pad * 2;
+        const dockH = 186;
+
+        ctx.save();
+        drawRoundedRectPath(dockX, dockY, dockW, dockH, 14);
+        ctx.fillStyle = 'rgba(4, 9, 5, 0.56)';
+        ctx.fill();
+        if (state.ytStickerFrame) {
+          ctx.setLineDash([10, 8]);
+          ctx.strokeStyle = 'rgba(240, 213, 126, 0.32)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(200, 168, 75, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      if (footerText) {
+        ctx.save();
+        ctx.font = '700 22px "Montserrat", sans-serif';
+        ctx.fillStyle = state.accentMode === 'white' ? 'rgba(255, 255, 255, 0.72)' : 'rgba(240, 213, 126, 0.84)';
+        ctx.textBaseline = 'top';
+        drawTrackedText(footerText.toUpperCase(), centerX, SAFE_BOTTOM - 44, 3.2, 'center');
+        ctx.restore();
+      }
     }
 
     function renderFullBleedBackground() {
@@ -3472,6 +4182,7 @@ im Salon.</textarea>
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') {
           Object.assign(state, parsed);
+          normalizeYtState();
           state.photoMode = 'dark_backdrop';
           return true;
         }
