@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOPPEL XP – Neuestes YouTube-Video Einblendung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,700&family=IM+Fell+English:ital@0;1&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       THE GENTLEMEN SALON // DOPPELXP – YOUTUBE VIDEO PROMO
+       Fährt alle 30 Minuten von links rein & holt automatisch
+       das aktuellste Video von @d0ppelxp
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+      overflow: hidden;
+      font-family: 'Montserrat', sans-serif;
+      pointer-events: none;
+      position: relative;
+    }
+
+    /* Positionierung links (Standard: Mitte-Links) */
+    .yt-slide-container {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateX(-112%) translateY(-50%);
+      opacity: 0;
+      transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .yt-slide-container.pos-top {
+      top: 90px;
+      transform: translateX(-112%);
+    }
+
+    .yt-slide-container.pos-bottom {
+      top: auto;
+      bottom: 95px;
+      transform: translateX(-112%);
+    }
+
+    .yt-slide-container.visible {
+      transform: translateX(0) translateY(-50%);
+      opacity: 1;
+    }
+
+    .yt-slide-container.pos-top.visible,
+    .yt-slide-container.pos-bottom.visible {
+      transform: translateX(0);
+    }
+
+    /* Hauptkarte im typischen Gentlemen-Salon / d0ppelxp Stil (4:5 Hochformat) */
+    .yt-plaque {
+      width: 344px;
+      height: 430px; /* Exaktes 4:5 Seitenverhältnis */
+      background: linear-gradient(160deg, rgba(14, 23, 14, 0.98) 0%, rgba(23, 39, 23, 0.98) 52%, rgba(13, 22, 13, 0.98) 100%);
+      border: 1px solid rgba(200, 168, 75, 0.52);
+      border-left: 4.5px solid #e5c96a;
+      border-radius: 0 12px 12px 0;
+      box-shadow:
+        0 16px 44px rgba(0, 0, 0, 0.88),
+        0 0 28px rgba(200, 168, 75, 0.18),
+        inset 0 1px 0 rgba(229, 201, 106, 0.32);
+      padding: 18px 18px 16px 17px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
+      transform-origin: left center;
+    }
+
+    /* Goldene Zierleiste oben */
+    .yt-plaque::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, #e5c96a 0%, #c8a84b 50%, rgba(200, 168, 75, 0.15) 100%);
+      z-index: 2;
+    }
+
+    /* Subtiles Wasserzeichen im Hintergrund */
+    .yt-plaque::after {
+      content: '✦';
+      position: absolute;
+      right: -12px;
+      bottom: 22px;
+      font-family: 'Playfair Display', serif;
+      font-size: 160px;
+      line-height: 1;
+      color: rgba(200, 168, 75, 0.03);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Diagonaler Gold-Glanz-Effekt */
+    .shimmer-sweep {
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 55%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 235, 170, 0.13), transparent);
+      transform: skewX(-25deg);
+      pointer-events: none;
+      z-index: 3;
+      animation: bannerShimmer 4.5s infinite ease-in-out;
+    }
+
+    @keyframes bannerShimmer {
+      0% { left: -120%; }
+      38% { left: 165%; }
+      100% { left: 165%; }
+    }
+
+    /* Gold-Eckpunkte rechts */
+    .corner-dot {
+      position: absolute;
+      width: 4.5px;
+      height: 4.5px;
+      background: #e5c96a;
+      border-radius: 50%;
+      opacity: 0.85;
+      z-index: 4;
+    }
+    .corner-tr { top: 10px; right: 11px; }
+    .corner-br { bottom: 11px; right: 11px; }
+
+    /* Kopfbereich oben */
+    .yt-header-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 16:9 Thumbnail-Rahmen (volle Kartenbreite) */
+    .thumb-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .thumb-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at center, #1b2d1c 0%, #080e09 100%);
+      border: 1.5px solid #c8a84b;
+      border-radius: 7px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.72),
+        0 0 14px rgba(200, 168, 75, 0.16);
+    }
+
+    .thumb-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #e5c96a;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .thumb-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      filter: contrast(1.04) saturate(1.03);
+    }
+
+    .thumb-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    /* Dezenter YouTube-Badge oben links im Thumbnail (verdeckt kein Logo) */
+    .thumb-play-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(10, 16, 11, 0.86);
+      border: 1px solid rgba(229, 201, 106, 0.55);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #f3ebd6;
+      text-transform: uppercase;
+      z-index: 2;
+    }
+
+    .yt-play-dot {
+      width: 12px;
+      height: 9px;
+      background: #ff2e2e;
+      border-radius: 2.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .yt-play-dot::after {
+      content: '';
+      border-style: solid;
+      border-width: 2.5px 0 2.5px 4.5px;
+      border-color: transparent transparent transparent #ffffff;
+      margin-left: 1px;
+    }
+
+    /* Horizontaler Gold-Trenner */
+    .horizontal-sep {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(200, 168, 75, 0.55) 20%, rgba(200, 168, 75, 0.55) 80%, transparent);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Textbereich unten */
+    .yt-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .yt-eyebrow {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #c8a84b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .yt-headline {
+      font-family: 'Playfair Display', serif;
+      font-weight: 900;
+      font-size: 21px;
+      line-height: 1.18;
+      color: #f3ebd6;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .yt-headline span {
+      color: #e5c96a;
+      white-space: nowrap;
+    }
+
+    .yt-video-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #ebe2ce;
+      text-align: center;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .yt-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .yt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 46, 46, 0.14);
+      border: 1px solid rgba(255, 72, 72, 0.45);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #ffd5d5;
+      white-space: nowrap;
+    }
+
+    .yt-date-tag {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 12.5px;
+      color: rgba(229, 201, 106, 0.9);
+      white-space: nowrap;
+    }
+
+    /* Goldener Countdown-Balken unten */
+    .timer-wrap {
+      width: 100%;
+      height: 3.5px;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 2px;
+      overflow: hidden;
+      border: 1px solid rgba(200, 168, 75, 0.25);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #c8a84b, #e5c96a);
+      transition: width 0.1s linear;
+    }
+
+    /* Testbedienfeld (nur mit ?preview=1 oder ?test=1 sichtbar) */
+    .preview-bar {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      background: rgba(10, 16, 10, 0.96);
+      border: 1px solid rgba(200, 168, 75, 0.45);
+      border-radius: 6px;
+      padding: 12px 16px;
+      color: #f3ebd6;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: all;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+      max-width: 420px;
+    }
+
+    body.show-preview .preview-bar {
+      display: flex !important;
+    }
+
+    .btn-test {
+      background: #172418;
+      color: #f3ebd6;
+      border: 1px solid #c8a84b;
+      padding: 5px 10px;
+      border-radius: 3px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-test:hover {
+      background: #c8a84b;
+      color: #0b110b;
+    }
+
+    .preview-meta {
+      font-size: 10px;
+      color: #a4b8a5;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TESTBEDIENFELD (aktiv über ?preview=1) -->
+  <div class="preview-bar" id="previewBar">
+    <div style="font-family:'Playfair Display',serif; font-weight:900; color:#e5c96a; font-size:13px;">
+      ✦ YOUTUBE PROMO • TEST-STATION
+    </div>
+    <div class="preview-meta" id="previewStatus">Lade aktuelles YouTube-Video…</div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn-test" onclick="triggerSlide()">▶ Einblendung testen</button>
+      <button class="btn-test" onclick="hideSlide()">✕ Ausblenden</button>
+      <button class="btn-test" onclick="refreshLatestVideo(true)">↻ Video neu laden</button>
+    </div>
+  </div>
+
+  <!-- SLIDE-IN VON LINKS (4:5 KARTE) -->
+  <div id="ytSlide" class="yt-slide-container">
+    <div class="yt-plaque" id="ytPlaque">
+      <div class="shimmer-sweep"></div>
+      <div class="corner-dot corner-tr"></div>
+      <div class="corner-dot corner-br"></div>
+
+      <!-- Kopfbereich -->
+      <div class="yt-header-block">
+        <div class="yt-eyebrow">
+          <span>✦</span>
+          <span id="ytEyebrowText">FRISCH AUF YOUTUBE</span>
+          <span>✦</span>
+        </div>
+        <div class="yt-headline" id="ytHeadline">
+          Schon unser neues <span>YouTube-Video</span> gesehen?
+        </div>
+      </div>
+
+      <!-- 16:9 Thumbnail -->
+      <div class="thumb-wrapper">
+        <div class="thumb-frame">
+          <img id="ytThumb" src="" alt="Aktuelles YouTube-Thumbnail">
+          <div class="thumb-fallback" id="thumbFallback">
+            <span>✦</span>
+            <span style="font-size:10px; font-family:'Montserrat',sans-serif; letter-spacing:1.5px;">@D0PPELXP</span>
+          </div>
+          <div class="thumb-play-badge">
+            <span class="yt-play-dot"></span>
+            <span>NEU</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gold-Trenner -->
+      <div class="horizontal-sep"></div>
+
+      <!-- Videotitel, Kanal & Balken -->
+      <div class="yt-content">
+        <div class="yt-video-title" id="ytVideoTitle">
+          Lade neuestes Video von @d0ppelxp…
+        </div>
+
+        <div class="yt-footer">
+          <div class="yt-pill">
+            <span class="yt-play-dot"></span>
+            <span>youtube.com/@d0ppelxp</span>
+          </div>
+          <span class="yt-date-tag" id="ytDateTag">@d0ppelxp</span>
+        </div>
+
+        <div class="timer-wrap">
+          <div class="timer-fill" id="timerFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. KONFIGURATION (per URL-Parameter überschreibbar)
+    // =========================================================
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const YT_CHANNEL_ID = urlParams.get('channelId') || 'UCQPz5UN1QnXxcNUcqc_I81g';
+    const YT_RSS_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL_ID}`;
+    const YT_RSS_PROXY_BASE = 'https://respawn-podcast-proxy.d0ppelxp.workers.dev/?url=';
+    const RSS2JSON_ENDPOINT = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(YT_RSS_URL)}`;
+    const CACHE_KEY = `d0ppelxp_yt_promo_cache_${YT_CHANNEL_ID}_v1`;
+
+    const INTERVAL_MINUTES = Math.max(1, Number(urlParams.get('interval')) || 30);
+    const DISPLAY_SECONDS = Math.max(4, Number(urlParams.get('duration')) || 15);
+    const FIRST_RUN_DELAY_SEC = urlParams.has('delay') ? Math.max(0, Number(urlParams.get('delay'))) : 45;
+    const SKIP_SHORTS = urlParams.get('skipShorts') === '1';
+
+    // Optionale Position & Texte via URL-Parameter
+    const posParam = (urlParams.get('pos') || 'middle').toLowerCase();
+    const slideEl = document.getElementById('ytSlide');
+    const plaqueEl = document.getElementById('ytPlaque');
+    if (posParam === 'top') slideEl.classList.add('pos-top');
+    if (posParam === 'bottom') slideEl.classList.add('pos-bottom');
+
+    const scaleParam = Number(urlParams.get('scale'));
+    if (Number.isFinite(scaleParam) && scaleParam >= 0.5 && scaleParam <= 2.5 && plaqueEl) {
+      plaqueEl.style.transform = `scale(${scaleParam})`;
+    }
+
+    if (urlParams.get('eyebrow')) {
+      document.getElementById('ytEyebrowText').textContent = urlParams.get('eyebrow');
+    }
+    if (urlParams.get('headline')) {
+      document.getElementById('ytHeadline').textContent = urlParams.get('headline');
+    }
+    if (urlParams.get('preview') === '1' || urlParams.get('test') === '1') {
+      document.body.classList.add('show-preview');
+    }
+
+    const thumbEl = document.getElementById('ytThumb');
+    const thumbFallbackEl = document.getElementById('thumbFallback');
+    const titleEl = document.getElementById('ytVideoTitle');
+    const dateTagEl = document.getElementById('ytDateTag');
+    const timerFillEl = document.getElementById('timerFill');
+    const previewStatusEl = document.getElementById('previewStatus');
+
+    let currentVideo = {
+      id: '',
+      title: 'Neues Video auf @d0ppelxp',
+      thumb: '',
+      publishedTs: 0,
+      source: 'cache'
+    };
+
+    let secondsUntilNext = FIRST_RUN_DELAY_SEC;
+    let isCurrentlyVisible = false;
+    let hideTimeout = null;
+    let timerInterval = null;
+    let prefetchedForCycle = false;
+    let inFlightRefresh = null;
+
+    // =========================================================
+    // 2. YOUTUBE AUTO-FETCHER (Live RSS Proxy -> RSS2JSON -> DecAPI)
+    // =========================================================
+    function extractVideoId(raw) {
+      if (!raw) return '';
+      const str = String(raw);
+      const match = str.match(/(?:v=|\/shorts\/|youtu\.be\/|yt:video:)([\w-]{11})/);
+      return match ? match[1] : '';
+    }
+
+    function parseTimestamp(pubStr) {
+      if (!pubStr) return 0;
+      const str = String(pubStr).trim();
+      const iso = /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(str)
+        ? str.replace(' ', 'T') + 'Z'
+        : str;
+      const ts = Date.parse(iso);
+      return Number.isFinite(ts) ? ts : 0;
+    }
+
+    function formatRelativeDate(ts) {
+      if (!ts) return '@d0ppelxp';
+      const diffHours = Math.floor((Date.now() - ts) / 3600000);
+      if (diffHours < 24) return 'Gerade neu';
+      if (diffHours < 48) return 'Gestern';
+      const d = new Date(ts);
+      return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function parseAtomXml(xmlText) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'text/xml');
+      const entries = Array.from(doc.querySelectorAll('entry'));
+      return entries.map(entry => {
+        const videoId =
+          entry.getElementsByTagNameNS('*', 'videoId')[0]?.textContent?.trim() ||
+          extractVideoId(entry.querySelector('id')?.textContent) ||
+          extractVideoId(entry.querySelector('link[rel="alternate"]')?.getAttribute('href'));
+        const title = entry.querySelector('title')?.textContent?.trim() || '';
+        const pubRaw =
+          entry.querySelector('published')?.textContent?.trim() ||
+          entry.querySelector('updated')?.textContent?.trim() || '';
+        const link =
+          entry.querySelector('link[rel="alternate"]')?.getAttribute('href')?.trim() ||
+          (videoId ? `https://www.youtube.com/watch?v=${videoId}` : '');
+        return {
+          id: videoId,
+          title,
+          link,
+          isShort: link.includes('/shorts/'),
+          publishedTs: parseTimestamp(pubRaw),
+          thumb: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : ''
+        };
+      }).filter(v => v.id && v.title);
+    }
+
+    function probeImage(url) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img.naturalWidth > 200 ? url : '');
+        img.onerror = () => resolve('');
+        img.src = url;
+      });
+    }
+
+    async function resolveBestThumbnail(videoId) {
+      if (!videoId) return '';
+      const candidates = [
+        `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`,
+        `https://i.ytimg.com/vi/${videoId}/sddefault.jpg`,
+        `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+      ];
+      for (const url of candidates) {
+        const valid = await probeImage(url);
+        if (valid) return valid;
+      }
+      return candidates[2];
+    }
+
+    function updatePreviewStatus() {
+      if (!previewStatusEl || !currentVideo.id) return;
+      const timingText = isCurrentlyVisible
+        ? 'Gerade eingeblendet'
+        : `Nächste in ${secondsUntilNext}s`;
+      previewStatusEl.innerHTML =
+        `Aktiv: <strong style="color:#e5c96a;">${escapeHtml(currentVideo.title)}</strong><br>` +
+        `Quelle: ${escapeHtml(currentVideo.source || 'live')} • ${timingText}`;
+    }
+
+    function applyVideoToUI(video) {
+      if (!video || !video.id) return;
+      currentVideo = video;
+      titleEl.textContent = video.title || 'Neues Video auf @d0ppelxp';
+      dateTagEl.textContent = formatRelativeDate(video.publishedTs);
+      if (video.thumb) {
+        if (thumbEl.src !== video.thumb) thumbEl.src = video.thumb;
+        thumbEl.style.display = 'block';
+        if (thumbFallbackEl) thumbFallbackEl.style.display = 'none';
+      }
+      updatePreviewStatus();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.id) {
+          applyVideoToUI({ ...parsed, source: 'cache' });
+        }
+      } catch (e) {}
+    }
+
+    function saveCache(video) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(video));
+      } catch (e) {}
+    }
+
+    async function fetchLatestEntry() {
+      // 1. Live Atom XML über eigenen Cloudflare CORS-Proxy
+      try {
+        const proxyUrl = `${YT_RSS_PROXY_BASE}${encodeURIComponent(YT_RSS_URL)}&_=${Date.now()}`;
+        const resp = await fetch(proxyUrl, { cache: 'no-store' });
+        if (resp.ok) {
+          const xmlText = await resp.text();
+          let items = parseAtomXml(xmlText).sort((a, b) => b.publishedTs - a.publishedTs);
+          if (SKIP_SHORTS) {
+            const nonShorts = items.filter(v => !v.isShort);
+            if (nonShorts.length > 0) items = nonShorts;
+          }
+          if (items.length > 0) {
+            return { ...items[0], source: 'youtube-rss-proxy' };
+          }
+        }
+      } catch (e) {}
+
+      // 2. Fallback: RSS2JSON
+      try {
+        const resp = await fetch(`${RSS2JSON_ENDPOINT}&_=${Date.now()}`, { cache: 'no-store' });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.status === 'ok' && Array.isArray(data.items) && data.items.length > 0) {
+            let items = data.items.map(it => {
+              const id = extractVideoId(it.link) || extractVideoId(it.guid);
+              return {
+                id,
+                title: (it.title || '').trim(),
+                link: it.link || '',
+                isShort: String(it.link || '').includes('/shorts/'),
+                publishedTs: parseTimestamp(it.pubDate),
+                thumb: id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : (it.thumbnail || '')
+              };
+            }).filter(v => v.id && v.title).sort((a, b) => b.publishedTs - a.publishedTs);
+            if (SKIP_SHORTS) {
+              const nonShorts = items.filter(v => !v.isShort);
+              if (nonShorts.length > 0) items = nonShorts;
+            }
+            if (items.length > 0) {
+              return { ...items[0], source: 'rss2json' };
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 3. Fallback: DecAPI
+      try {
+        const resp = await fetch(`https://decapi.me/youtube/latest_video?id=${YT_CHANNEL_ID}&_=${Date.now()}`, { cache: 'no-store' });
+        if (resp.ok) {
+          const txt = (await resp.text()).trim();
+          const urlMatch = txt.match(/(https?:\/\/(?:www\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{11}))/);
+          if (urlMatch && urlMatch[2]) {
+            const id = urlMatch[2];
+            const parsedTitle = txt.replace(urlMatch[0], '').replace(/[\s–-]+$/, '').trim();
+            return {
+              id,
+              title: parsedTitle || 'Neues Video auf @d0ppelxp',
+              link: urlMatch[1],
+              isShort: urlMatch[1].includes('/shorts/'),
+              publishedTs: 0,
+              thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+              source: 'decapi'
+            };
+          }
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    async function refreshLatestVideo(forceShowToast = false) {
+      if (inFlightRefresh) return inFlightRefresh;
+      inFlightRefresh = (async () => {
+        const latest = await fetchLatestEntry();
+        if (!latest) {
+          if (forceShowToast && previewStatusEl) {
+            previewStatusEl.textContent = 'Abruf fehlgeschlagen – zeige gecachtes Video.';
+          }
+          return;
+        }
+
+        const bestThumb = await resolveBestThumbnail(latest.id);
+        if (bestThumb) latest.thumb = bestThumb;
+
+        applyVideoToUI(latest);
+        saveCache(latest);
+      })();
+
+      try {
+        await inFlightRefresh;
+      } finally {
+        inFlightRefresh = null;
+      }
+    }
+
+    // =========================================================
+    // 3. SLIDE-IN & 30-MINUTEN-TIMER
+    // =========================================================
+    function startProgressBar(durationMs) {
+      clearInterval(timerInterval);
+      const start = Date.now();
+      timerFillEl.style.width = '100%';
+      timerInterval = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const pct = Math.max(0, 100 - (elapsed / durationMs) * 100);
+        timerFillEl.style.width = `${pct}%`;
+        if (pct <= 0) clearInterval(timerInterval);
+      }, 60);
+    }
+
+    async function triggerSlide() {
+      if (isCurrentlyVisible) return;
+      isCurrentlyVisible = true;
+      clearTimeout(hideTimeout);
+
+      // Falls Startup-Abruf noch läuft oder noch kein Video geladen wurde, kurz abwarten
+      if (inFlightRefresh) {
+        await inFlightRefresh;
+      } else if (!currentVideo.id) {
+        await refreshLatestVideo(false);
+      }
+
+      slideEl.classList.add('visible');
+      updatePreviewStatus();
+      const durationMs = DISPLAY_SECONDS * 1000;
+      startProgressBar(durationMs);
+
+      hideTimeout = setTimeout(() => {
+        hideSlide();
+      }, durationMs);
+    }
+
+    function hideSlide() {
+      clearTimeout(hideTimeout);
+      clearInterval(timerInterval);
+      slideEl.classList.remove('visible');
+      isCurrentlyVisible = false;
+      prefetchedForCycle = false;
+      secondsUntilNext = INTERVAL_MINUTES * 60;
+      timerFillEl.style.width = '100%';
+      updatePreviewStatus();
+    }
+
+    // Sekundentakt: 15s vor Ablauf frisch von YouTube ziehen, dann einblenden
+    setInterval(() => {
+      if (!isCurrentlyVisible) {
+        secondsUntilNext--;
+        if (secondsUntilNext === 15 && !prefetchedForCycle) {
+          prefetchedForCycle = true;
+          refreshLatestVideo(false);
+        }
+        if (secondsUntilNext <= 0) {
+          triggerSlide();
+        } else {
+          updatePreviewStatus();
+        }
+      }
+    }, 1000);
+
+    // =========================================================
+    // 4. START & MANUELLE TEST-TRIGGER
+    // =========================================================
+    thumbEl.onerror = () => {
+      if (currentVideo.id && !thumbEl.src.endsWith('/hqdefault.jpg')) {
+        thumbEl.src = `https://i.ytimg.com/vi/${currentVideo.id}/hqdefault.jpg`;
+      } else {
+        thumbEl.style.display = 'none';
+        if (thumbFallbackEl) thumbFallbackEl.style.display = 'flex';
+      }
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key.toLowerCase() === 't') {
+        triggerSlide();
+      }
+    });
+
+    window.addEventListener('click', (e) => {
+      if (e.target.closest('.preview-bar')) return;
+      triggerSlide();
+    });
+
+    loadCache();
+    refreshLatestVideo(false);
+    if (FIRST_RUN_DELAY_SEC === 0) {
+      triggerSlide();
+    }
+  </script>
+</body>
+</html>
