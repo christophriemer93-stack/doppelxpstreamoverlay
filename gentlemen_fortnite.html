@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fortnite Infinite · Map-Cover &amp; Live-Kills Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Montserrat:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070c08;
+      --manor-dark: linear-gradient(145deg, rgba(17, 27, 18, 0.96) 0%, rgba(10, 17, 11, 0.98) 100%);
+      --gold: #c8a84b;
+      --gold-bright: #e5c96a;
+      --gold-highlight: #efe0a3;
+      --gold-dim: rgba(200, 168, 75, 0.34);
+      --hairline: rgba(200, 168, 75, 0.18);
+      --cream: #f3ebd6;
+      --muted: #93a191;
+      --ok: #8ab888;
+      --warn: #d4a353;
+      --danger: #c6685d;
+
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-fell: 'IM Fell English', Georgia, serif;
+      --font-sans: 'Montserrat', sans-serif;
+
+      /* Exakt auf Fortnite 1920x1080 Minimap oben rechts (x=1639..1888, y=17..283 + Schutzrand) */
+      --cam-right: 26px;
+      --cam-top: 18px;
+      --cam-w: 262px;
+      --cam-h: 270px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      color: var(--cream);
+      font-family: var(--font-sans);
+    }
+
+    body:not(.obs-mode) {
+      display: flex;
+      flex-direction: column;
+      background: #020503;
+    }
+
+    body.obs-mode {
+      width: 1920px;
+      height: 1080px;
+      background: transparent !important;
+    }
+
+    /* =========================================================
+       TOPBAR REGIE-LEISTE (IM OBS-MODUS AUTOMATISCH VERSTECKT)
+       ========================================================= */
+    #studio-topbar {
+      min-height: 52px;
+      width: 100%;
+      background: linear-gradient(90deg, #040a05 0%, #0d1f11 50%, #040a05 100%);
+      border-bottom: 1px solid var(--gold-dim);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      position: relative;
+      z-index: 500;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.72);
+    }
+
+    body.obs-mode #studio-topbar,
+    body.clean-preview #studio-topbar,
+    body.obs-mode #scannerCalibPanel,
+    body.clean-preview #scannerCalibPanel {
+      display: none !important;
+    }
+
+    #btnExitCleanPreview {
+      display: none;
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 999;
+      padding: 7px 13px;
+      border-radius: 99px;
+      background: rgba(6, 14, 7, 0.92);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      opacity: 0.4;
+      transition: opacity 0.16s;
+    }
+    body.clean-preview:not(.obs-mode) #btnExitCleanPreview {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    body.clean-preview:not(.obs-mode) #btnExitCleanPreview:hover { opacity: 1; }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tb-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 10px;
+      border-right: 1px solid rgba(200, 168, 75, 0.24);
+      white-space: nowrap;
+    }
+
+    .tb-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold-bright);
+    }
+
+    .tb-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .tb-select, .tb-input {
+      background: rgba(4, 10, 5, 0.92);
+      border: 1px solid rgba(200, 168, 75, 0.34);
+      color: var(--cream);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+    }
+    .tb-input.num { width: 58px; text-align: center; font-variant-numeric: tabular-nums; }
+    .tb-input:focus, .tb-select:focus { border-color: var(--gold-bright); }
+
+    .tb-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(200, 168, 75, 0.34);
+      background: rgba(200, 168, 75, 0.08);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .tb-btn:hover { border-color: var(--gold-bright); background: rgba(200, 168, 75, 0.22); }
+    .tb-btn.active { border-color: var(--ok); background: rgba(138, 184, 136, 0.18); color: #d6e6d4; }
+    .tb-btn.primary {
+      background: linear-gradient(135deg, #f0d57e 0%, #c8a84b 100%);
+      color: #071008;
+      border-color: var(--gold-highlight);
+      font-weight: 900;
+    }
+    .tb-btn.danger {
+      border-color: rgba(198, 104, 93, 0.55);
+      background: rgba(198, 104, 93, 0.12);
+      color: #f0b3ab;
+    }
+
+    /* =========================================================
+       SKALIERTER 1920 x 1080 STAGE-VIEWPORT
+       ========================================================= */
+    #stage-viewport {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(16, 36, 19, 0.32), #020503);
+    }
+
+    body.obs-mode #stage-viewport {
+      width: 1920px;
+      height: 1080px;
+      display: block;
+      background: transparent !important;
+    }
+
+    body.clean-preview #stage-viewport { height: 100vh; }
+
+    #stage-canvas {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      flex-shrink: 0;
+      transform-origin: center center;
+      overflow: hidden;
+      background: transparent;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.92);
+    }
+
+    body.obs-mode #stage-canvas {
+      transform: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    /* Simulierter Fortnite-Hintergrund + Minimap-Blueprint nur in Browser-Vorschau */
+    #mock-game-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 48% 42%, rgba(44, 78, 106, 0.32) 0%, rgba(12, 19, 14, 0.88) 65%, #050806 100%),
+        linear-gradient(180deg, rgba(18, 36, 52, 0.44) 0%, rgba(10, 16, 12, 0.92) 100%);
+    }
+
+    #mock-game-bg::after {
+      content: 'FORTNITE INFINITE · 1920×1080 GAMEPLAY-FLÄCHE (IN OBS 100% TRANSPARENT)';
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-size: 14px;
+      letter-spacing: 2.5px;
+      color: rgba(244, 237, 217, 0.16);
+      border: 1px dashed rgba(200, 168, 75, 0.20);
+      padding: 14px 22px;
+      border-radius: 6px;
+    }
+
+    body.obs-mode #mock-game-bg { display: none !important; }
+
+    /* Referenz-Markierung der Original Fortnite Minimap + HUD links (nur Vorschau) */
+    .fn-hud-blueprint {
+      position: absolute;
+      right: 32px;
+      top: 34px;
+      width: 250px;
+      height: 250px;
+      border: 1px dashed rgba(229, 201, 106, 0.42);
+      background: rgba(6, 76, 124, 0.45);
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: rgba(243, 235, 214, 0.34);
+    }
+
+    .fn-hud-left-bp {
+      position: absolute;
+      right: 294px;
+      top: 30px;
+      width: 136px;
+      height: 112px;
+      border: 1px dashed rgba(138, 184, 136, 0.45);
+      background: rgba(8, 14, 16, 0.55);
+      z-index: 4;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.35);
+      text-align: right;
+    }
+
+    body.obs-mode .fn-hud-blueprint,
+    body.obs-mode .fn-hud-left-bp { display: none !important; }
+
+    /* =========================================================
+       1. TELEMETRIE-LEISTE (KILLS · TEAM/ALIVE · INFINITE WINS)
+       ========================================================= */
+    #fnScoreDeck {
+      position: absolute;
+      right: var(--cam-right);
+      top: calc(var(--cam-top) + var(--cam-h) + 10px);
+      width: max(262px, var(--cam-w));
+      background: var(--manor-dark);
+      border: 1px solid var(--gold-dim);
+      border-top: 2px solid var(--gold);
+      border-bottom: 1.5px solid var(--gold);
+      border-radius: 3px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.88), 0 0 18px rgba(7, 12, 8, 0.65);
+      z-index: 30;
+      overflow: hidden;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    /* Optional: Links neben der Cam (deckt ggf. direkt Original-HUD links ab) */
+    #fnScoreDeck.pos-left {
+      right: calc(var(--cam-right) + var(--cam-w) + 12px);
+      top: var(--cam-top);
+      width: 280px;
+    }
+
+    #fnScoreDeck.hidden-deck {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #fnScoreDeck.win-flash {
+      box-shadow: 0 0 28px rgba(229, 201, 106, 0.72), 0 12px 30px rgba(0, 0, 0, 0.9);
+    }
+
+    #fnScoreDeck::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-highlight), transparent);
+      opacity: 0.7;
+    }
+
+    .deck-status {
+      position: absolute;
+      top: 9px;
+      right: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+    .deck-status.live .status-dot {
+      background: #3ac76e;
+      box-shadow: 0 0 7px rgba(58, 199, 110, 0.9);
+    }
+    .deck-status.mock .status-dot {
+      background: var(--warn);
+      box-shadow: 0 0 7px rgba(212, 163, 83, 0.9);
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: stretch;
+    }
+
+    .stat-cell {
+      position: relative;
+      padding: 10px 6px 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border-right: 1px solid var(--hairline);
+      transition: background 0.25s ease;
+    }
+    .stat-cell:last-child { border-right: none; }
+
+    .stat-cell.is-wins {
+      background: linear-gradient(180deg, rgba(200, 168, 75, 0.14) 0%, rgba(200, 168, 75, 0.03) 100%);
+    }
+
+    .cell-top-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+    }
+    .cell-solo .cell-top-accent { background: linear-gradient(90deg, #9b7722, #e5c96a); }
+    .cell-col2 .cell-top-accent { background: linear-gradient(90deg, #1b66b0, #4faeff); }
+    .cell-wins .cell-top-accent { background: linear-gradient(90deg, #1d8743, #52eb87); }
+
+    .stat-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stat-cell.is-wins .stat-lbl { color: var(--gold-bright); }
+
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      transition: transform 0.18s ease, color 0.2s ease;
+    }
+
+    .stat-cell.pulse .stat-val {
+      transform: scale(1.12);
+      color: var(--gold-highlight);
+    }
+
+    /* Untere Leiste: Alive / Timer + aktuelles Infinite Run-Level */
+    .fn-meta-strip {
+      border-top: 1px solid rgba(200, 168, 75, 0.22);
+      background: #060b07;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .fn-meta-left { color: var(--muted); }
+    .fn-meta-right { color: var(--gold-bright); font-weight: 800; }
+
+    .fn-streak-track {
+      width: 100%;
+      height: 5px;
+      background: #040805;
+      border-top: 1px solid rgba(200, 168, 75, 0.16);
+      overflow: hidden;
+    }
+    .fn-streak-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #9b7722 0%, #e5c96a 70%, #f6e8ae 100%);
+      box-shadow: 0 0 8px rgba(229, 201, 106, 0.75);
+      transition: width 0.3s ease;
+    }
+
+    /* =========================================================
+       2. WEBCAM-RAHMEN OBEN RECHTS (MINIMAP-COVER)
+       ========================================================= */
+    #camWrapper {
+      position: absolute;
+      right: var(--cam-right);
+      top: var(--cam-top);
+      width: var(--cam-w);
+      height: var(--cam-h);
+      z-index: 25;
+      pointer-events: none;
+      transition: right 0.18s ease, top 0.18s ease, width 0.18s ease, height 0.18s ease;
+    }
+
+    .cam-frame-box {
+      position: absolute;
+      inset: 0;
+      border-radius: 3px;
+      background: transparent;
+      transition: background 0.2s ease;
+    }
+
+    .cam-frame-box.style-ribbon {
+      border: 4px solid #0d1a0f;
+      outline: 1.5px solid var(--gold-bright);
+      outline-offset: 0px;
+      box-shadow: 0 0 0 2px rgba(7, 12, 8, 0.96), 0 12px 30px rgba(0, 0, 0, 0.88);
+    }
+
+    .cam-frame-inner {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(200, 168, 75, 0.72);
+      pointer-events: none;
+    }
+
+    .cam-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--gold-highlight);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .c-tl { top: -3px; left: -3px; border-width: 2.5px 0 0 2.5px; }
+    .c-tr { top: -3px; right: -3px; border-width: 2.5px 2.5px 0 0; }
+    .c-bl { bottom: -3px; left: -3px; border-width: 0 0 2.5px 2.5px; }
+    .c-br { bottom: -3px; right: -3px; border-width: 0 2.5px 2.5px 0; }
+
+    .cam-frame-box.is-opaque {
+      background: radial-gradient(circle at 50% 45%, #122115 0%, #070c08 90%) !important;
+    }
+
+    body:not(.obs-mode) .cam-preview-fill {
+      position: absolute;
+      inset: 1px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: rgba(229, 201, 106, 0.55);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(12, 22, 13, 0.58) 0px,
+        rgba(12, 22, 13, 0.58) 8px,
+        rgba(7, 13, 8, 0.72) 8px,
+        rgba(7, 13, 8, 0.72) 16px
+      );
+      pointer-events: none;
+    }
+    body.obs-mode .cam-preview-fill { display: none !important; }
+
+    /* =========================================================
+       3. SCANNER-KALIBRIERUNG PANEL (UNTEN LINKS IM SETUP)
+       ========================================================= */
+    #scannerCalibPanel {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      width: 420px;
+      background: rgba(9, 16, 10, 0.96);
+      border: 1px solid var(--gold-dim);
+      border-left: 3px solid var(--gold);
+      border-radius: 6px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.92);
+      z-index: 450;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .calib-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hairline);
+      padding-bottom: 6px;
+    }
+
+    .calib-title {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 0.7px;
+    }
+
+    .calib-meta {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .debug-img-box {
+      width: 100%;
+      background: #040805;
+      border: 1px solid rgba(200, 168, 75, 0.25);
+      border-radius: 4px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 78px;
+    }
+
+    #debugCropImg {
+      max-width: 100%;
+      max-height: 125px;
+      image-rendering: pixelated;
+      border-radius: 2px;
+    }
+
+    .roi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .roi-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .roi-field label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .roi-field input {
+      width: 100%;
+      background: #050b06;
+      border: 1px solid rgba(200, 168, 75, 0.3);
+      color: var(--cream);
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .calib-ocr-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--cream);
+      background: rgba(200, 168, 75, 0.06);
+      border: 1px solid rgba(200, 168, 75, 0.16);
+      padding: 5px 8px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+      gap: 8px;
+    }
+
+    .calib-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .session-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--hairline);
+      flex-wrap: wrap;
+    }
+
+    .toast-msg {
+      position: fixed;
+      top: 66px;
+      left: 18px;
+      background: rgba(11, 20, 12, 0.96);
+      border: 1px solid var(--gold-bright);
+      color: var(--gold-bright);
+      padding: 7px 14px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast-msg.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR NUR IN BROWSER-SETUP -->
+  <header id="studio-topbar">
+    <div class="tb-group">
+      <div class="tb-brand">
+        <span class="tb-title">FORTNITE INFINITE · OVERLAY</span>
+      </div>
+
+      <span class="tb-lbl">Cam:</span>
+      <select id="presetCamSelect" class="tb-select" title="Webcam-Maße Vorlage">
+        <option value="minimap">Minimap Exakt (262×270)</option>
+        <option value="4:3">4:3 Cam (360×270)</option>
+        <option value="16:9">16:9 Cam + HUD-Schutz (480×270)</option>
+      </select>
+
+      <span class="tb-lbl">B</span>
+      <input id="inCamW" class="tb-input num" type="number" min="180" max="700" value="262" />
+      <span class="tb-lbl">H</span>
+      <input id="inCamH" class="tb-input num" type="number" min="140" max="600" value="270" />
+      <span class="tb-lbl">R</span>
+      <input id="inCamRight" class="tb-input num" type="number" min="0" max="400" value="26" />
+      <span class="tb-lbl">O</span>
+      <input id="inCamTop" class="tb-input num" type="number" min="0" max="400" value="18" />
+
+      <select id="selDeckPos" class="tb-select" title="Wo sitzt die Statistik-Leiste?">
+        <option value="below">Leiste: Unter Cam</option>
+        <option value="left">Leiste: Links neben Cam</option>
+      </select>
+
+      <select id="selCol2Mode" class="tb-select" title="Inhalt der mittleren Spalte">
+        <option value="auto">Mitte: Auto (Team/Alive)</option>
+        <option value="team">Mitte: Team-Kills</option>
+        <option value="alive">Mitte: Verbleibend</option>
+      </select>
+
+      <select id="selMaskMode" class="tb-select" title="Durchsichtig = Webcam sichtbar | Blickdicht = Overlay über/unter Cam">
+        <option value="transparent">Cam-Mitte: Durchsichtig</option>
+        <option value="opaque">Cam-Mitte: Blickdicht</option>
+      </select>
+    </div>
+
+    <div class="tb-group">
+      <button id="btnToggleMock" class="tb-btn" type="button">Demo: AUS</button>
+      <button id="btnCleanPreview" class="tb-btn" type="button">Saubere Vorschau</button>
+      <button id="btnCopyObsUrl" class="tb-btn primary" type="button">OBS-Link kopieren</button>
+    </div>
+  </header>
+
+  <button id="btnExitCleanPreview" type="button">Setup anzeigen</button>
+  <div id="toastMsg" class="toast-msg"></div>
+
+  <!-- 1920x1080 STAGE -->
+  <main id="stage-viewport">
+    <div id="stage-canvas">
+      <div id="mock-game-bg"></div>
+
+      <!-- Vorschau-Hilfsrahmen der Original Fortnite Minimap + HUD links (nur Vorschau) -->
+      <div class="fn-hud-blueprint">ORIGINAL MINIMAP (250 × 250)</div>
+      <div class="fn-hud-left-bp">
+        <span>0 💀</span>
+        <span>49 👤</span>
+        <span>0:10 🚌</span>
+      </div>
+
+      <!-- 1. WEBCAM-RAHMEN OBEN RECHTS (VERDECKT MINIMAP) -->
+      <div id="camWrapper">
+        <div id="camFrameBox" class="cam-frame-box style-ribbon">
+          <div class="cam-frame-inner"></div>
+          <div class="cam-corner c-tl"></div>
+          <div class="cam-corner c-tr"></div>
+          <div class="cam-corner c-bl"></div>
+          <div class="cam-corner c-br"></div>
+          <div class="cam-preview-fill">
+            <span id="camSizeLabel">262 × 270 PX</span>
+            <span style="font-size: 9.5px; opacity: 0.75;">WEBCAM (MINIMAP-SCHUTZ)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LIVE TELEMETRIE-LEISTE -->
+      <section id="fnScoreDeck" aria-label="Fortnite Live Stats">
+        <div id="deckStatus" class="deck-status" title="Scanner-Status">
+          <span class="status-dot"></span>
+        </div>
+
+        <div class="score-grid">
+          <div id="cellSolo" class="stat-cell cell-solo">
+            <div class="cell-top-accent"></div>
+            <span class="stat-lbl">KILLS</span>
+            <div id="valSolo" class="stat-val">00</div>
+          </div>
+
+          <div id="cellCol2" class="stat-cell cell-col2">
+            <div class="cell-top-accent"></div>
+            <span id="lblCol2" class="stat-lbl">ALIVE</span>
+            <div id="valCol2" class="stat-val">00</div>
+          </div>
+
+          <div id="cellWins" class="stat-cell cell-wins is-wins">
+            <div class="cell-top-accent"></div>
+            <span class="stat-lbl">∞ WINS</span>
+            <div id="valWins" class="stat-val">00</div>
+          </div>
+        </div>
+
+        <div class="fn-meta-strip">
+          <span id="metaLeft" class="fn-meta-left">STANDBY</span>
+          <span id="metaRight" class="fn-meta-right">RUN LVL 0</span>
+        </div>
+        <div class="fn-streak-track">
+          <div id="fnStreakFill" class="fn-streak-fill"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- SCANNER-KALIBRIERUNG NUR IM BROWSER-SETUP -->
+  <aside id="scannerCalibPanel">
+    <div class="calib-head">
+      <span class="calib-title">Fortnite HUD-Scanner · Kalibrierung</span>
+      <span id="calibMeta" class="calib-meta">-- ms · Init</span>
+    </div>
+
+    <div class="debug-img-box">
+      <img id="debugCropImg" alt="Live-Scanner Vorschau" />
+    </div>
+
+    <div class="calib-ocr-bar">
+      <span>OCR: K=<b id="ocrRawK">-</b> · A=<b id="ocrRawA">-</b> · T=<b id="ocrRawT">-</b></span>
+      <span id="matchActiveBadge">HUD: Standby</span>
+    </div>
+
+    <div class="roi-grid">
+      <div class="roi-field">
+        <label for="inRoiX">HUD X</label>
+        <input id="inRoiX" type="number" step="0.002" min="0" max="0.95" value="0.7764" />
+      </div>
+      <div class="roi-field">
+        <label for="inRoiY">HUD Y</label>
+        <input id="inRoiY" type="number" step="0.002" min="0" max="0.95" value="0.0278" />
+      </div>
+      <div class="roi-field">
+        <label for="inRoiW">HUD B</label>
+        <input id="inRoiW" type="number" step="0.002" min="0.02" max="0.3" value="0.0713" />
+      </div>
+      <div class="roi-field">
+        <label for="inRoiH">HUD H</label>
+        <input id="inRoiH" type="number" step="0.002" min="0.03" max="0.3" value="0.1043" />
+      </div>
+    </div>
+
+    <div class="calib-actions">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <select id="inMonitor" class="tb-select" title="Bildschirm wählen"></select>
+        <label style="display:flex; align-items:center; gap:4px; font-size:10.5px; color:var(--muted); cursor:pointer;">
+          <input id="chkTeamRoi" type="checkbox" /> Squad-Scan
+        </label>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <label class="tb-btn" style="cursor:pointer;">
+          Screenshot testen
+          <input id="fileTestImg" type="file" accept="image/*" style="display:none;" />
+        </label>
+        <button id="btnResetRoi" class="tb-btn" type="button">Reset ROI</button>
+      </div>
+    </div>
+
+    <div class="session-row">
+      <span class="tb-lbl">Infinite Wins heute:</span>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button id="btnActWin" class="tb-btn primary" type="button">+1 ∞ Win</button>
+        <button id="btnActUndo" class="tb-btn" type="button">-1</button>
+        <button id="btnActLose" class="tb-btn danger" type="button">Run verloren</button>
+        <button id="btnActResetDay" class="tb-btn" type="button">Reset Tag</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (() => {
+      const qs = new URLSearchParams(window.location.search);
+      const isObs = qs.get('obs') === '1' || qs.get('obs') === 'true';
+      if (isObs) document.body.classList.add('obs-mode');
+
+      const BASE_API = window.location.origin.startsWith('http')
+        ? window.location.origin
+        : 'http://127.0.0.1:8120';
+
+      const state = {
+        lastKills: 0,
+        lastCol2: 0,
+        lastWins: 0,
+        mockMode: false,
+        configLoaded: false,
+        config: {
+          monitor: 0,
+          hudRoi: { x: 0.7764, y: 0.0278, w: 0.0713, h: 0.1043 },
+          teamRoi: { enabled: false, x: 0.014, y: 0.02, w: 0.145, h: 0.14 },
+          cam: { right: 26, top: 18, width: 262, height: 270, maskMode: 'transparent', deckPos: 'below', col2Mode: 'auto' }
+        }
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const t = el('toastMsg');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._tid);
+        t._tid = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      function fitStage() {
+        if (isObs) return;
+        const vp = el('stage-viewport');
+        const cv = el('stage-canvas');
+        if (!vp || !cv) return;
+        const scale = Math.min(vp.clientWidth / 1920, vp.clientHeight / 1080);
+        cv.style.transform = `scale(${scale})`;
+      }
+
+      function applyCamStyle() {
+        const c = state.config.cam;
+        const root = document.documentElement.style;
+        root.setProperty('--cam-right', `${c.right}px`);
+        root.setProperty('--cam-top', `${c.top}px`);
+        root.setProperty('--cam-w', `${c.width}px`);
+        root.setProperty('--cam-h', `${c.height}px`);
+
+        el('camFrameBox')?.classList.toggle('is-opaque', c.maskMode === 'opaque');
+        el('fnScoreDeck')?.classList.toggle('pos-left', c.deckPos === 'left');
+
+        const lbl = el('camSizeLabel');
+        if (lbl) lbl.textContent = `${c.width} × ${c.height} PX`;
+
+        if (el('selMaskMode')) el('selMaskMode').value = c.maskMode === 'opaque' ? 'opaque' : 'transparent';
+        if (el('selDeckPos')) el('selDeckPos').value = c.deckPos === 'left' ? 'left' : 'below';
+        if (el('selCol2Mode')) el('selCol2Mode').value = c.col2Mode || 'auto';
+      }
+
+      function syncInputsFromConfig() {
+        const c = state.config.cam;
+        const r = state.config.hudRoi;
+        if (el('inCamW')) el('inCamW').value = c.width;
+        if (el('inCamH')) el('inCamH').value = c.height;
+        if (el('inCamRight')) el('inCamRight').value = c.right;
+        if (el('inCamTop')) el('inCamTop').value = c.top;
+
+        if (el('inRoiX')) el('inRoiX').value = Number(r.x).toFixed(4);
+        if (el('inRoiY')) el('inRoiY').value = Number(r.y).toFixed(4);
+        if (el('inRoiW')) el('inRoiW').value = Number(r.w).toFixed(4);
+        if (el('inRoiH')) el('inRoiH').value = Number(r.h).toFixed(4);
+        if (el('chkTeamRoi')) el('chkTeamRoi').checked = Boolean(state.config.teamRoi?.enabled);
+        applyCamStyle();
+      }
+
+      function pulseCell(cellId) {
+        const cell = el(cellId);
+        if (!cell) return;
+        cell.classList.remove('pulse');
+        void cell.offsetWidth;
+        cell.classList.add('pulse');
+        setTimeout(() => cell.classList.remove('pulse'), 340);
+      }
+
+      function updateUI(data) {
+        const kills = Number(data.kills ?? 0);
+        const alive = Number(data.alive ?? 0);
+        const teamKills = data.teamKills !== null && data.teamKills !== undefined ? Number(data.teamKills) : null;
+        const sess = data.session || {};
+        const wins = Number(sess.winsToday ?? 0);
+        const runLvl = Number(sess.runLevel ?? 0);
+        const col2Mode = state.config.cam?.col2Mode || 'auto';
+
+        const showTeamInCol2 = (col2Mode === 'team') || (col2Mode === 'auto' && teamKills !== null);
+        const col2Val = showTeamInCol2 ? (teamKills ?? 0) : alive;
+
+        el('valSolo').textContent = String(Math.max(0, kills)).padStart(2, '0');
+        el('lblCol2').textContent = showTeamInCol2 ? 'TEAM' : 'ALIVE';
+        el('valCol2').textContent = showTeamInCol2 && teamKills === null ? '--' : String(Math.max(0, col2Val)).padStart(2, '0');
+        el('valWins').textContent = String(Math.max(0, wins)).padStart(2, '0');
+
+        if (data.matchActive && kills !== state.lastKills) pulseCell('cellSolo');
+        if (data.matchActive && col2Val !== state.lastCol2) pulseCell('cellCol2');
+        if (wins > state.lastWins) {
+          pulseCell('cellWins');
+          const deck = el('fnScoreDeck');
+          if (deck) {
+            deck.classList.remove('win-flash');
+            void deck.offsetWidth;
+            deck.classList.add('win-flash');
+            setTimeout(() => deck.classList.remove('win-flash'), 800);
+          }
+        }
+        state.lastKills = kills;
+        state.lastCol2 = col2Val;
+        state.lastWins = wins;
+
+        const timerTxt = data.timer && data.timer !== '--:--' ? data.timer : '';
+        if (data.matchActive) {
+          el('metaLeft').textContent = showTeamInCol2
+            ? `ALIVE ${alive}${timerTxt ? ' · ' + timerTxt : ''}`
+            : (timerTxt ? `STURM ${timerTxt}` : 'IM MATCH');
+        } else {
+          el('metaLeft').textContent = data.mode === 'mock' ? 'DEMO' : 'LOBBY / STANDBY';
+        }
+        el('metaRight').textContent = runLvl > 0 ? `RUN LVL ${runLvl}` : 'HEUTE · STREAM';
+
+        const pct = runLvl > 0 ? Math.min(100, Math.max(5, Math.round((runLvl / 22) * 100))) : 0;
+        el('fnStreakFill').style.width = `${pct}%`;
+
+        const st = el('deckStatus');
+        if (st) {
+          st.classList.remove('live', 'mock');
+          if (data.mode === 'mock') st.classList.add('mock');
+          else if (data.matchActive) st.classList.add('live');
+        }
+
+        if (!isObs) {
+          const raw = data.rawOcr || {};
+          if (el('ocrRawK')) el('ocrRawK').textContent = raw.kills || '–';
+          if (el('ocrRawA')) el('ocrRawA').textContent = raw.alive || '–';
+          if (el('ocrRawT')) el('ocrRawT').textContent = raw.timer || '–';
+          if (el('calibMeta')) {
+            el('calibMeta').textContent = `${data.scanMs ?? '--'} ms · Anker ${data.iconConfidence ?? 0}/3`;
+            el('calibMeta').style.color = '';
+          }
+          if (el('matchActiveBadge')) {
+            el('matchActiveBadge').textContent = data.matchActive ? 'HUD: Aktiv' : 'HUD: Standby';
+          }
+          if (el('btnToggleMock')) {
+            el('btnToggleMock').textContent = data.mode === 'mock' ? 'Demo: AN' : 'Demo: AUS';
+            el('btnToggleMock').classList.toggle('active', data.mode === 'mock');
+          }
+          const selMon = el('inMonitor');
+          if (selMon && Array.isArray(data.monitors) && selMon.options.length !== data.monitors.length) {
+            selMon.innerHTML = data.monitors.map(m =>
+              `<option value="${m.index}">Monitor ${m.index + 1} (${m.width}×${m.height})</option>`
+            ).join('');
+            selMon.value = String(state.config.monitor || 0);
+          }
+        }
+      }
+
+      async function saveConfigPatch(patch) {
+        try {
+          const r = await fetch(`${BASE_API}/fortnite/config`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          });
+          const js = await r.json();
+          if (js.ok && js.config) {
+            state.config = js.config;
+            syncInputsFromConfig();
+          }
+        } catch (err) {
+          if (patch.cam) Object.assign(state.config.cam, patch.cam);
+          if (patch.hudRoi) Object.assign(state.config.hudRoi, patch.hudRoi);
+          if (patch.teamRoi) Object.assign(state.config.teamRoi, patch.teamRoi);
+          syncInputsFromConfig();
+        }
+      }
+
+      async function sendAction(action) {
+        try {
+          const r = await fetch(`${BASE_API}/fortnite/action`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action })
+          });
+          const js = await r.json();
+          if (js.ok) pollTelemetry();
+        } catch {
+          showToast('Bridge nicht aktiv – starte START_FORTNITE_OVERLAY.bat');
+        }
+      }
+
+      async function pollTelemetry() {
+        try {
+          const r = await fetch(`${BASE_API}/fortnite/telemetry`);
+          const data = await r.json();
+          if (data && data.ok) {
+            if (!state.configLoaded && data.config) {
+              state.config = data.config;
+              state.configLoaded = true;
+              syncInputsFromConfig();
+            } else if (isObs && data.config) {
+              state.config = data.config;
+              applyCamStyle();
+            }
+            state.mockMode = data.mode === 'mock';
+            updateUI(data);
+          }
+        } catch {
+          el('deckStatus')?.classList.remove('live', 'mock');
+          if (!isObs && el('calibMeta')) {
+            el('calibMeta').textContent = 'Bridge offline · START_FORTNITE_OVERLAY.bat starten';
+            el('calibMeta').style.color = '#d4a353';
+          }
+        }
+      }
+
+      function refreshDebugImg() {
+        if (isObs || document.body.classList.contains('clean-preview')) return;
+        const img = el('debugCropImg');
+        if (img) img.src = `${BASE_API}/fortnite/debug_crop.png?t=${Date.now()}`;
+      }
+
+      function bindUi() {
+        window.addEventListener('resize', fitStage);
+        fitStage();
+        syncInputsFromConfig();
+
+        if (isObs) return;
+
+        el('presetCamSelect')?.addEventListener('change', (e) => {
+          const presets = {
+            minimap: { width: 262, height: 270, right: 26, top: 18 },
+            '4:3': { width: 360, height: 270, right: 26, top: 18 },
+            '16:9': { width: 480, height: 270, right: 26, top: 18 }
+          };
+          if (presets[e.target.value]) saveConfigPatch({ cam: presets[e.target.value] });
+        });
+
+        ['inCamW', 'inCamH', 'inCamRight', 'inCamTop'].forEach((id) => {
+          el(id)?.addEventListener('change', () => {
+            saveConfigPatch({
+              cam: {
+                width: Number(el('inCamW').value) || 262,
+                height: Number(el('inCamH').value) || 270,
+                right: Number(el('inCamRight').value) || 0,
+                top: Number(el('inCamTop').value) || 0
+              }
+            });
+          });
+        });
+
+        el('selMaskMode')?.addEventListener('change', (e) => {
+          saveConfigPatch({ cam: { maskMode: e.target.value === 'opaque' ? 'opaque' : 'transparent' } });
+        });
+        el('selDeckPos')?.addEventListener('change', (e) => {
+          saveConfigPatch({ cam: { deckPos: e.target.value === 'left' ? 'left' : 'below' } });
+        });
+        el('selCol2Mode')?.addEventListener('change', (e) => {
+          saveConfigPatch({ cam: { col2Mode: e.target.value } });
+        });
+
+        ['inRoiX', 'inRoiY', 'inRoiW', 'inRoiH'].forEach((id) => {
+          el(id)?.addEventListener('change', () => {
+            saveConfigPatch({
+              hudRoi: {
+                x: Number(el('inRoiX').value),
+                y: Number(el('inRoiY').value),
+                w: Number(el('inRoiW').value),
+                h: Number(el('inRoiH').value)
+              }
+            });
+          });
+        });
+
+        el('chkTeamRoi')?.addEventListener('change', (e) => {
+          saveConfigPatch({ teamRoi: { enabled: Boolean(e.target.checked) } });
+        });
+
+        el('inMonitor')?.addEventListener('change', (e) => {
+          saveConfigPatch({ monitor: Number(e.target.value) || 0 });
+        });
+
+        el('btnResetRoi')?.addEventListener('click', () => {
+          saveConfigPatch({ hudRoi: { x: 0.7764, y: 0.0278, w: 0.0713, h: 0.1043 } });
+          showToast('Standard-Fortnite-ROI (16:9) wiederhergestellt');
+        });
+
+        el('btnToggleMock')?.addEventListener('click', async () => {
+          const next = !state.mockMode;
+          try {
+            await fetch(`${BASE_API}/fortnite/mock`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enabled: next })
+            });
+            state.mockMode = next;
+            pollTelemetry();
+            refreshDebugImg();
+          } catch {
+            showToast('Bridge nicht aktiv – starte START_FORTNITE_OVERLAY.bat');
+          }
+        });
+
+        el('btnCleanPreview')?.addEventListener('click', () => {
+          document.body.classList.add('clean-preview');
+          fitStage();
+        });
+        el('btnExitCleanPreview')?.addEventListener('click', () => {
+          document.body.classList.remove('clean-preview');
+          fitStage();
+        });
+
+        el('btnCopyObsUrl')?.addEventListener('click', async () => {
+          const obsUrl = `${BASE_API}/gentlemen_fortnite.html?obs=1`;
+          try {
+            await navigator.clipboard.writeText(obsUrl);
+            showToast(`OBS-Link kopiert: ${obsUrl}`);
+          } catch {
+            showToast(obsUrl);
+          }
+        });
+
+        el('btnActWin')?.addEventListener('click', () => sendAction('win'));
+        el('btnActUndo')?.addEventListener('click', () => sendAction('undo_win'));
+        el('btnActLose')?.addEventListener('click', () => sendAction('lose_run'));
+        el('btnActResetDay')?.addEventListener('click', () => sendAction('reset_day'));
+
+        el('fileTestImg')?.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const buf = await file.arrayBuffer();
+            const r = await fetch(`${BASE_API}/fortnite/test_image`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/octet-stream' },
+              body: buf
+            });
+            const js = await r.json();
+            if (js.ok) {
+              updateUI({ ...js, mode: 'live' });
+              refreshDebugImg();
+              showToast(`Screenshot getestet (${js.scanMs} ms): Kills=${js.kills}, Alive=${js.alive}`);
+            } else {
+              showToast('Fehler: ' + (js.error || 'unbekannt'));
+            }
+          } catch {
+            showToast('Upload fehlgeschlagen – Bridge aktiv?');
+          }
+          e.target.value = '';
+        });
+      }
+
+      bindUi();
+      pollTelemetry();
+      refreshDebugImg();
+      setInterval(pollTelemetry, 350);
+      setInterval(refreshDebugImg, 700);
+    })();
+  </script>
+</body>
+</html>
