@@ -26,6 +26,13 @@
       --cream: #f4edd9;
       --dim: #a89f8b;
       --ok: #6fe39c;
+      --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Montserrat", system-ui, sans-serif;
+      --glass-bg: rgba(14, 24, 16, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-gold: rgba(240, 213, 126, 0.34);
+      --spring-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+      --spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -34,9 +41,10 @@
       width: 100%;
       background: #040905;
       color: var(--cream);
-      font-family: 'Montserrat', sans-serif;
+      font-family: var(--font-ui);
       font-size: 13px;
       overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
@@ -859,48 +867,82 @@
       }
 
       .mobile-dock {
+        position: relative;
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 5px;
+        gap: 4px;
         padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 9px);
-        background: linear-gradient(180deg, rgba(6, 13, 8, 0.85), rgba(4, 9, 5, 0.96));
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-top: 1px solid rgba(200, 168, 75, 0.28);
+        background: rgba(8, 15, 10, 0.78);
+        backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        border-top: 0.5px solid rgba(255, 255, 255, 0.14);
         pointer-events: auto;
       }
       .controls-pane.sheet-open .mobile-dock {
-        background: rgba(5, 11, 6, 0.98);
+        background: rgba(6, 12, 8, 0.92);
+      }
+
+      .mob-dock-indicator {
+        position: absolute;
+        top: 8px;
+        left: 0;
+        height: 48px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, rgba(240, 213, 126, 0.26), rgba(200, 168, 75, 0.12));
+        border: 1px solid rgba(240, 213, 126, 0.48);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        pointer-events: none;
+        opacity: 0;
+        transition: transform 0.42s var(--spring-sheet), width 0.42s var(--spring-sheet), opacity 0.2s ease;
+        z-index: 0;
+      }
+      .mob-dock-indicator.visible {
+        opacity: 1;
       }
 
       .mob-tab-btn {
-        background: rgba(14, 28, 17, 0.78);
-        border: 1px solid rgba(200, 168, 75, 0.24);
-        color: var(--dim);
-        border-radius: 10px;
-        padding: 8px 4px;
-        font-family: inherit;
+        position: relative;
+        z-index: 1;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: rgba(244, 237, 217, 0.72);
+        border-radius: 13px;
+        min-height: 48px;
+        padding: 7px 4px;
+        font-family: var(--font-ui);
         font-size: 10.5px;
-        font-weight: 800;
+        font-weight: 600;
+        letter-spacing: -0.1px;
         cursor: pointer;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 3px;
+        transition: transform 0.24s var(--spring-bounce), color 0.2s ease, background 0.2s ease;
       }
-      .mob-tab-btn i { font-size: 13px; }
+      .mob-tab-btn:active { transform: scale(0.92); }
+      .mob-tab-btn i { font-size: 14px; transition: transform 0.28s var(--spring-bounce); }
       .mob-tab-btn.active {
         color: var(--gold-hi);
-        border-color: var(--gold-hi);
-        background: linear-gradient(135deg, rgba(200, 168, 75, 0.28), rgba(14, 28, 17, 0.95));
+        border-color: transparent;
+        background: transparent;
+        font-weight: 700;
       }
+      .mob-tab-btn.active i { transform: translateY(-1px) scale(1.08); }
 
       .section-card[data-mob-tab] {
         display: none;
       }
       .section-card[data-mob-tab].mob-active {
         display: block;
+        animation: higTabSlideIn 0.34s var(--spring-sheet) both;
+      }
+      .section-card[data-mob-tab].mob-active.dir-left {
+        animation-name: higTabSlideFromRight;
+      }
+      .section-card[data-mob-tab].mob-active.dir-right {
+        animation-name: higTabSlideFromLeft;
       }
 
       /* Reine Vollbild-Ansicht ohne HUD (über [⛶] oder Doppeltipp) */
@@ -908,6 +950,7 @@
       body.pure-fullscreen .stage-toolbar,
       body.pure-fullscreen .controls-pane {
         opacity: 0 !important;
+        transform: translateY(-8px);
         pointer-events: none !important;
       }
 
@@ -917,35 +960,339 @@
         top: calc(env(safe-area-inset-top, 0px) + 12px);
         right: 12px;
         z-index: 60;
-        background: rgba(8, 17, 10, 0.58);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(240, 213, 126, 0.45);
+        min-height: 40px;
+        background: rgba(12, 22, 14, 0.72);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.22);
         color: var(--gold-hi);
         border-radius: 999px;
-        padding: 7px 12px;
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: 800;
+        padding: 8px 14px;
+        font-family: var(--font-ui);
+        font-size: 12px;
+        font-weight: 600;
         cursor: pointer;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+        transition: transform 0.26s var(--spring-bounce);
       }
+      .fullscreen-exit-btn:active { transform: scale(0.94); }
       body.pure-fullscreen .fullscreen-exit-btn {
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        animation: higFadePop 0.32s var(--spring-bounce) both;
       }
 
-      /* Verhindert iOS Auto-Zoom beim Tippen */
+      /* Verhindert iOS Auto-Zoom beim Tippen & HIG 44pt Touch Targets */
       input[type="text"], textarea, select.ctrl-select {
         font-size: 16px !important;
-        padding: 9px 11px;
+        min-height: 44px;
+        padding: 10px 12px;
+        border-radius: 12px;
       }
       .chip-btn {
-        padding: 9px 8px;
-        font-size: 11.5px;
+        min-height: 44px;
+        padding: 10px 8px;
+        font-size: 12px;
+        border-radius: 12px;
       }
       .idea-pill {
-        padding: 7px 11px;
-        font-size: 11.5px;
+        min-height: 38px;
+        padding: 8px 13px;
+        font-size: 12px;
+      }
+    }
+
+    /* ============================================================
+       APPLE HIG & WWDC MOTION SYSTEM (DESKTOP + MOBILE)
+       ============================================================ */
+    @keyframes higTabSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes higTabSlideFromRight {
+      from { opacity: 0; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes higTabSlideFromLeft {
+      from { opacity: 0; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes higFadePop {
+      from { opacity: 0; transform: scale(0.92) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes higSheetPop {
+      from { opacity: 0; transform: translateY(36px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .btn, .chip-btn, .idea-pill, .toggle-pill, .brand-link, .sync-pill {
+      transition: transform 0.25s var(--spring-bounce), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, color 0.18s ease;
+    }
+    .btn:active, .chip-btn:active, .idea-pill:active, .toggle-pill:active, .brand-link:active, .sync-pill:active {
+      transform: scale(0.95);
+    }
+
+    .hig-sheet-backdrop {
+      display: none;
+    }
+    .sheet-grabber-wrap {
+      display: none;
+    }
+
+    @media (max-width: 920px) {
+      .hig-sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 3, 0.45);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 40;
+        transition: opacity 0.36s var(--spring-sheet);
+      }
+      body.mob-sheet-open .hig-sheet-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .stage-pane {
+        transition: transform 0.44s var(--spring-sheet), filter 0.36s ease, border-radius 0.44s var(--spring-sheet);
+        transform-origin: center top;
+      }
+      body.mob-sheet-open .stage-pane {
+        transform: scale(0.94) translateY(-6px);
+        filter: brightness(0.84);
+      }
+
+      .controls-pane {
+        transition: transform 0.44s var(--spring-sheet), max-height 0.42s var(--spring-sheet), background 0.3s ease;
+        will-change: transform;
+      }
+      .controls-pane.is-dragging {
+        transition: none !important;
+      }
+      .controls-pane.sheet-open {
+        background: rgba(10, 18, 12, 0.84) !important;
+        backdrop-filter: blur(34px) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 24px 24px 0 0 !important;
+        box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+        max-height: 58dvh !important;
+        animation: higTabSlideIn 0.36s var(--spring-sheet);
+      }
+      .controls-pane.sheet-open.sheet-expanded {
+        max-height: 82dvh !important;
+      }
+      .controls-pane.sheet-open.sheet-expanded .controls-scroll {
+        max-height: calc(82dvh - 118px) !important;
+      }
+      .controls-pane.sheet-open .controls-scroll {
+        max-height: calc(58dvh - 118px);
+      }
+
+      .sheet-grabber-wrap {
+        display: none;
+        width: 100%;
+        padding: 9px 0 2px;
+        justify-content: center;
+        align-items: center;
+        cursor: grab;
+        touch-action: none;
+        flex-shrink: 0;
+      }
+      .controls-pane.sheet-open .sheet-grabber-wrap {
+        display: flex;
+      }
+      .sheet-grabber {
+        width: 38px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.32);
+        transition: width 0.2s ease, background 0.2s ease;
+      }
+      .sheet-grabber-wrap:active .sheet-grabber {
+        width: 48px;
+        background: rgba(240, 213, 126, 0.75);
+      }
+
+      .sheet-head {
+        padding: 4px 16px 10px !important;
+        touch-action: none;
+      }
+      .sheet-title {
+        font-family: var(--font-ui) !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.2px !important;
+        text-transform: none !important;
+      }
+
+      .section-card {
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 0.5px solid rgba(255, 255, 255, 0.1);
+        padding: 14px;
+      }
+      .section-title {
+        font-family: var(--font-ui);
+        font-size: 12px;
+        letter-spacing: 0.3px;
+      }
+
+      .topbar .brand-link,
+      .topbar .sync-pill,
+      .topbar .btn,
+      .topbar .toggle-pill {
+        min-height: 38px;
+        background: rgba(14, 24, 16, 0.72) !important;
+        backdrop-filter: blur(22px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+        border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+      }
+      .topbar .btn.gold {
+        background: linear-gradient(135deg, #f0d57e, #c8a84b) !important;
+        border-color: rgba(255, 240, 190, 0.6) !important;
+      }
+
+      .stage-toolbar {
+        background: rgba(12, 22, 14, 0.74) !important;
+        backdrop-filter: blur(24px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+        border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        transition: opacity 0.28s ease, transform 0.36s var(--spring-sheet) !important;
+      }
+      body.mob-sheet-open .stage-toolbar {
+        transform: translateX(-50%) translateY(14px) scale(0.94);
+      }
+
+      .save-modal-backdrop {
+        align-items: flex-end;
+        padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+      }
+      .save-modal-card {
+        border-radius: 24px;
+        background: rgba(13, 22, 15, 0.92);
+        backdrop-filter: blur(32px) saturate(180%);
+        -webkit-backdrop-filter: blur(32px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      }
+      .save-modal-backdrop.active .save-modal-card {
+        animation: higSheetPop 0.4s var(--spring-sheet) both;
+      }
+    }
+
+    /* Floating Zoom HUD + Center Alignment Snap Guides */
+    .canvas-zoom-hud {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px) scale(0.92);
+      background: rgba(12, 22, 14, 0.78);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+      color: var(--gold-hi);
+      font-family: var(--font-ui);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.28s var(--spring-bounce);
+      z-index: 15;
+    }
+    .canvas-zoom-hud.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .snap-guide-x, .snap-guide-y {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      z-index: 14;
+    }
+    .snap-guide-x {
+      top: 0; bottom: 0; left: 50%;
+      width: 1px;
+      background: rgba(240, 213, 126, 0.85);
+      box-shadow: 0 0 8px rgba(240, 213, 126, 0.65);
+    }
+    .snap-guide-y {
+      left: 0; right: 0; top: 50%;
+      height: 1px;
+      background: rgba(240, 213, 126, 0.85);
+      box-shadow: 0 0 8px rgba(240, 213, 126, 0.65);
+    }
+    .snap-guide-x.active, .snap-guide-y.active { opacity: 1; }
+
+    /* Dynamic Island / Apple Pill Toast */
+    .hig-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 56px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px) scale(0.9);
+      background: rgba(14, 24, 16, 0.86);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      color: var(--cream);
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      z-index: 9999;
+      max-width: min(92vw, 420px);
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.4s var(--spring-bounce), opacity 0.22s ease;
+    }
+    .hig-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .hig-toast::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-hi);
+      box-shadow: 0 0 8px rgba(240, 213, 126, 0.8);
+      flex-shrink: 0;
+    }
+    @media (min-width: 921px) {
+      .hig-toast {
+        top: auto;
+        bottom: 20px;
+        left: auto;
+        right: 20px;
+        transform: translateY(16px) scale(0.94);
+      }
+      .hig-toast.show {
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
       }
     }
 
@@ -1053,10 +1400,15 @@
     <i class="fa-solid fa-compress"></i> Werkzeuge einblenden
   </button>
 
+  <div class="hig-sheet-backdrop" id="mobSheetBackdrop" onclick="closeMobileSheet()"></div>
+
   <main class="workspace">
     <!-- STEUERUNG (DESKTOP: SIDEBAR / HANDY: SLIDE-UP GLASS SHEET + DOCK) -->
     <aside class="controls-pane" id="controlsPane">
-      <div class="sheet-head">
+      <div class="sheet-grabber-wrap" id="mobSheetGrabber" title="Ziehen zum Vergrößern oder Schließen">
+        <div class="sheet-grabber"></div>
+      </div>
+      <div class="sheet-head" id="mobSheetHead">
         <span class="sheet-title" id="mobileSheetTitle">Story bearbeiten</span>
         <button type="button" class="btn small gold" onclick="closeMobileSheet()">
           <i class="fa-solid fa-check"></i> Fertig
@@ -1329,7 +1681,8 @@ im Salon.</textarea>
       </div>
 
       <!-- MOBILES DOCK GANZ UNTEN -->
-      <div class="mobile-dock" role="tablist" aria-label="Story Werkzeuge">
+      <div class="mobile-dock" id="mobileDock" role="tablist" aria-label="Story Werkzeuge">
+        <div class="mob-dock-indicator" id="mobDockIndicator" aria-hidden="true"></div>
         <button type="button" class="mob-tab-btn" data-tab="photo" onclick="switchMobileTab('photo')">
           <i class="fa-regular fa-image"></i><span>Foto</span>
         </button>
@@ -1370,6 +1723,9 @@ im Salon.</textarea>
       <div class="phone-frame" id="phoneFrame">
         <div class="phone-screen" id="phoneScreen">
           <canvas id="storyCanvas" width="1080" height="1920"></canvas>
+          <div class="canvas-zoom-hud" id="canvasZoomHud">100%</div>
+          <div class="snap-guide-x" id="snapGuideX"></div>
+          <div class="snap-guide-y" id="snapGuideY"></div>
 
           <!-- NUR PREVIEW: IG SAFE ZONES -->
           <div class="safe-overlay hidden" id="safeOverlay">
@@ -1396,7 +1752,10 @@ im Salon.</textarea>
 
   <!-- MOBILE SAVE / GALLERY SHEET (BILD ODER VIDEO) -->
   <div class="save-modal-backdrop" id="saveSheetModal" onclick="if(event.target===this) closeSaveSheet()">
-    <div class="save-modal-card">
+    <div class="save-modal-card" id="saveSheetCard">
+      <div class="sheet-grabber-wrap" style="display:flex; padding:2px 0 4px;" id="saveSheetGrabber">
+        <div class="sheet-grabber"></div>
+      </div>
       <div class="save-modal-title" id="saveSheetTitle">FERTIGE STORY (1080 &times; 1920 PX)</div>
       <div class="save-modal-hint" id="saveSheetHint">
         <strong>Auf dem Handy:</strong> Bild unten kurz gedr&uuml;ckt halten &rarr; <em>&bdquo;In Fotos speichern&ldquo;</em> oder <em>&bdquo;Bild herunterladen&ldquo;</em>, danach direkt in Instagram Story hochladen.
@@ -2405,7 +2764,23 @@ im Salon.</textarea>
         }
       });
 
-      // 1-Finger Drag + 2-Finger Pinch-to-Zoom + Tap außerhalb schließt Mobile Sheet + Doppeltipp für reines Vollbild
+      // 1-Finger Drag + 2-Finger Pinch-to-Zoom + Center-Snap + Tap außerhalb schließt Mobile Sheet + Doppeltipp für reines Vollbild
+      let zoomHudTimer = null;
+      let snappedX = false;
+      let snappedY = false;
+      const showZoomHud = (val) => {
+        const hud = document.getElementById('canvasZoomHud');
+        if (!hud) return;
+        hud.textContent = `${val}%`;
+        hud.classList.add('visible');
+        clearTimeout(zoomHudTimer);
+        zoomHudTimer = setTimeout(() => hud.classList.remove('visible'), 1100);
+      };
+      const setSnapGuide = (gx, gy) => {
+        document.getElementById('snapGuideX')?.classList.toggle('active', gx);
+        document.getElementById('snapGuideY')?.classList.toggle('active', gy);
+      };
+
       canvas.addEventListener('pointerdown', (e) => {
         if (window.innerWidth <= 920 && document.body.classList.contains('mob-sheet-open')) {
           closeMobileSheet();
@@ -2415,6 +2790,8 @@ im Salon.</textarea>
 
         if (activePointers.size === 1) {
           pinchBaseline = null;
+          snappedX = false;
+          snappedY = false;
           dragBaseline = {
             startX: e.clientX,
             startY: e.clientY,
@@ -2430,6 +2807,7 @@ im Salon.</textarea>
             origZoom: state.photoZoom
           };
           dragBaseline = null;
+          setSnapGuide(false, false);
         }
       });
 
@@ -2442,6 +2820,7 @@ im Salon.</textarea>
           const dist = getPointerDistance(pts[0], pts[1]);
           const ratio = dist / pinchBaseline.dist;
           state.photoZoom = Math.max(65, Math.min(220, Math.round(pinchBaseline.origZoom * ratio)));
+          showZoomHud(state.photoZoom);
           syncUiFromState();
           renderStoryCanvas();
           return;
@@ -2458,10 +2837,33 @@ im Salon.</textarea>
           const dy = rawDy * scale;
 
           if (state.dragMode === 'text') {
-            state.textOffsetY = Math.max(-520, Math.min(520, Math.round(dragBaseline.origTextY + dy)));
+            let ty = Math.max(-520, Math.min(520, Math.round(dragBaseline.origTextY + dy)));
+            const hitY = Math.abs(ty) <= 14;
+            if (hitY) {
+              ty = 0;
+              if (!snappedY) triggerHaptic(8);
+            }
+            snappedY = hitY;
+            setSnapGuide(false, hitY);
+            state.textOffsetY = ty;
           } else {
-            state.photoOffsetX = Math.max(-900, Math.min(900, Math.round(dragBaseline.origPhotoX + dx)));
-            state.photoOffsetY = Math.max(-900, Math.min(900, Math.round(dragBaseline.origPhotoY + dy)));
+            let px = Math.max(-900, Math.min(900, Math.round(dragBaseline.origPhotoX + dx)));
+            let py = Math.max(-900, Math.min(900, Math.round(dragBaseline.origPhotoY + dy)));
+            const hitX = Math.abs(px) <= 14;
+            const hitY = Math.abs(py) <= 14;
+            if (hitX) {
+              px = 0;
+              if (!snappedX) triggerHaptic(8);
+            }
+            if (hitY) {
+              py = 0;
+              if (!snappedY) triggerHaptic(8);
+            }
+            snappedX = hitX;
+            snappedY = hitY;
+            setSnapGuide(hitX, hitY);
+            state.photoOffsetX = px;
+            state.photoOffsetY = py;
           }
           renderStoryCanvas();
         }
@@ -2472,6 +2874,7 @@ im Salon.</textarea>
         activePointers.delete(e.pointerId);
         if (activePointers.size < 2) pinchBaseline = null;
         if (activePointers.size === 0) {
+          setSnapGuide(false, false);
           const moved = dragBaseline && dragBaseline.moved;
           dragBaseline = null;
           if (moved) {
@@ -2480,6 +2883,7 @@ im Salon.</textarea>
           } else if (wasTap && window.innerWidth <= 920) {
             const now = Date.now();
             if (now - lastCanvasTapTs < 320) {
+              triggerHaptic(12);
               togglePureFullscreen();
               lastCanvasTapTs = 0;
             } else {
@@ -2506,10 +2910,198 @@ im Salon.</textarea>
         const delta = e.deltaY < 0 ? 5 : -5;
         state.photoZoom = Math.max(65, Math.min(220, state.photoZoom + delta));
         state.updatedAt = Date.now();
+        showZoomHud(state.photoZoom);
         syncUiFromState();
         renderStoryCanvas();
         saveState(false);
       }, { passive: false });
+
+      setupHigSheetGestures();
+    }
+
+    // ============================================================
+    // APPLE HIG: HAPTIC PULSE, SHEET DRAG DETENTS & HORIZONTAL SWIPE
+    // ============================================================
+    const MOB_TAB_ORDER = ['photo', 'text', 'style', 'sync', 'tune'];
+
+    function triggerHaptic(ms = 8) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    function updateMobDockIndicator(tabName) {
+      const ind = document.getElementById('mobDockIndicator');
+      const dock = document.getElementById('mobileDock');
+      if (!ind || !dock) return;
+      if (!tabName) {
+        ind.classList.remove('visible');
+        return;
+      }
+      const btn = dock.querySelector(`.mob-tab-btn[data-tab="${tabName}"]`);
+      if (!btn) {
+        ind.classList.remove('visible');
+        return;
+      }
+      const dockRect = dock.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      if (btnRect.width <= 0) return;
+      const offsetX = btnRect.left - dockRect.left;
+      ind.style.width = `${btnRect.width}px`;
+      ind.style.transform = `translateX(${offsetX}px)`;
+      ind.classList.add('visible');
+    }
+
+    function setupHigSheetGestures() {
+      const pane = document.getElementById('controlsPane');
+      const grabber = document.getElementById('mobSheetGrabber');
+      const head = document.getElementById('mobSheetHead');
+      const scroll = pane?.querySelector('.controls-scroll');
+
+      // 1) Interactive Drag-to-Dismiss & Detent Snapping on Sheet Header/Grabber
+      const dragTargets = [grabber, head].filter(Boolean);
+      let sheetDrag = null;
+
+      const onDragStart = (clientY, clientX) => {
+        if (!pane || !pane.classList.contains('sheet-open')) return;
+        sheetDrag = {
+          startY: clientY,
+          startX: clientX,
+          lastY: clientY,
+          lastTs: performance.now(),
+          velocityY: 0,
+          deltaY: 0,
+          isHorizontal: false
+        };
+        pane.classList.add('is-dragging');
+      };
+
+      const onDragMove = (clientY, clientX) => {
+        if (!sheetDrag || !pane) return;
+        const dx = clientX - sheetDrag.startX;
+        const dy = clientY - sheetDrag.startY;
+        if (!sheetDrag.isHorizontal && Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          sheetDrag.isHorizontal = true;
+        }
+        const now = performance.now();
+        const dt = Math.max(8, now - sheetDrag.lastTs);
+        sheetDrag.velocityY = (clientY - sheetDrag.lastY) / dt;
+        sheetDrag.lastY = clientY;
+        sheetDrag.lastTs = now;
+
+        // Rubber-banding when pulling upward above detent
+        const clampedDy = dy < 0 ? dy * 0.25 : dy;
+        sheetDrag.deltaY = dy;
+        pane.style.transform = `translateY(${clampedDy}px)`;
+      };
+
+      const onDragEnd = (clientX) => {
+        if (!sheetDrag || !pane) return;
+        pane.classList.remove('is-dragging');
+        const dy = sheetDrag.deltaY;
+        const vy = sheetDrag.velocityY;
+        const dx = clientX - sheetDrag.startX;
+        const wasHoriz = sheetDrag.isHorizontal;
+        sheetDrag = null;
+        pane.style.transform = '';
+
+        if (wasHoriz && Math.abs(dx) > 55 && activeMobileTab) {
+          const curIdx = MOB_TAB_ORDER.indexOf(activeMobileTab);
+          const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+          if (nextIdx >= 0 && nextIdx < MOB_TAB_ORDER.length) {
+            switchMobileTab(MOB_TAB_ORDER[nextIdx], true);
+          }
+          return;
+        }
+
+        if (dy > 90 || vy > 0.55) {
+          triggerHaptic(10);
+          closeMobileSheet();
+        } else if (dy < -55 || vy < -0.5) {
+          triggerHaptic(8);
+          pane.classList.add('sheet-expanded');
+        }
+      };
+
+      dragTargets.forEach(t => {
+        t.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button')) return;
+          const touch = e.touches[0];
+          if (touch) onDragStart(touch.clientY, touch.clientX);
+        }, { passive: true });
+        t.addEventListener('touchmove', (e) => {
+          if (!sheetDrag || !e.touches[0]) return;
+          onDragMove(e.touches[0].clientY, e.touches[0].clientX);
+        }, { passive: true });
+        t.addEventListener('touchend', (e) => {
+          if (!sheetDrag) return;
+          const cx = e.changedTouches?.[0]?.clientX ?? sheetDrag.startX;
+          onDragEnd(cx);
+        });
+      });
+
+      // 2) Horizontal swipe inside sheet content (skipping range sliders & inputs)
+      if (scroll) {
+        let swipeX = null;
+        let swipeY = null;
+        scroll.addEventListener('touchstart', (e) => {
+          if (e.target.closest('input, textarea, select')) {
+            swipeX = null;
+            return;
+          }
+          swipeX = e.touches[0]?.clientX ?? null;
+          swipeY = e.touches[0]?.clientY ?? null;
+        }, { passive: true });
+        scroll.addEventListener('touchend', (e) => {
+          if (swipeX === null || !activeMobileTab) return;
+          const endX = e.changedTouches?.[0]?.clientX ?? swipeX;
+          const endY = e.changedTouches?.[0]?.clientY ?? swipeY;
+          const dx = endX - swipeX;
+          const dy = endY - swipeY;
+          swipeX = null;
+          if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            const curIdx = MOB_TAB_ORDER.indexOf(activeMobileTab);
+            const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+            if (nextIdx >= 0 && nextIdx < MOB_TAB_ORDER.length) {
+              switchMobileTab(MOB_TAB_ORDER[nextIdx], true);
+            }
+          }
+        });
+      }
+
+      // 3) Interactive swipe-down-to-dismiss on Save Sheet Modal
+      const saveModal = document.getElementById('saveSheetModal');
+      const saveCard = document.getElementById('saveSheetCard');
+      if (saveModal && saveCard) {
+        let mStartY = null;
+        let mDeltaY = 0;
+        saveCard.addEventListener('touchstart', (e) => {
+          if (e.target.closest('button, video, input')) return;
+          mStartY = e.touches[0]?.clientY ?? null;
+          mDeltaY = 0;
+          saveCard.style.transition = 'none';
+        }, { passive: true });
+        saveCard.addEventListener('touchmove', (e) => {
+          if (mStartY === null || !e.touches[0]) return;
+          mDeltaY = Math.max(0, e.touches[0].clientY - mStartY);
+          if (mDeltaY > 4) saveCard.style.transform = `translateY(${mDeltaY}px)`;
+        }, { passive: true });
+        saveCard.addEventListener('touchend', () => {
+          if (mStartY === null) return;
+          saveCard.style.transition = 'transform 0.34s var(--spring-sheet)';
+          if (mDeltaY > 95) {
+            triggerHaptic(10);
+            closeSaveSheet();
+          }
+          saveCard.style.transform = '';
+          mStartY = null;
+          mDeltaY = 0;
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (activeMobileTab) requestAnimationFrame(() => updateMobDockIndicator(activeMobileTab));
+      });
     }
 
     // ============================================================
@@ -2520,10 +3112,18 @@ im Salon.</textarea>
       const isOpen = pane.classList.contains('sheet-open');
 
       if (!forceOpen && isOpen && activeMobileTab === tabName) {
+        triggerHaptic(6);
         closeMobileSheet();
         return;
       }
 
+      const prevIdx = activeMobileTab ? MOB_TAB_ORDER.indexOf(activeMobileTab) : -1;
+      const nextIdx = MOB_TAB_ORDER.indexOf(tabName);
+      const dirClass = prevIdx >= 0 && nextIdx !== prevIdx
+        ? (nextIdx > prevIdx ? 'dir-left' : 'dir-right')
+        : '';
+
+      triggerHaptic(8);
       activeMobileTab = tabName;
       document.body.classList.remove('pure-fullscreen');
       document.body.classList.add('mob-sheet-open');
@@ -2536,16 +3136,24 @@ im Salon.</textarea>
         b.classList.toggle('active', b.dataset.tab === tabName);
       });
       document.querySelectorAll('.section-card[data-mob-tab]').forEach(card => {
-        card.classList.toggle('mob-active', card.dataset.mobTab === tabName);
+        card.classList.remove('dir-left', 'dir-right');
+        const active = card.dataset.mobTab === tabName;
+        card.classList.toggle('mob-active', active);
+        if (active && dirClass) card.classList.add(dirClass);
       });
+      requestAnimationFrame(() => updateMobDockIndicator(tabName));
     }
 
     function closeMobileSheet() {
       activeMobileTab = null;
       const pane = document.getElementById('controlsPane');
-      if (pane) pane.classList.remove('sheet-open');
+      if (pane) {
+        pane.classList.remove('sheet-open', 'sheet-expanded');
+        pane.style.transform = '';
+      }
       document.body.classList.remove('mob-sheet-open');
       document.querySelectorAll('.mob-tab-btn').forEach(b => b.classList.remove('active'));
+      updateMobDockIndicator(null);
     }
 
     function togglePureFullscreen() {
@@ -4354,13 +4962,15 @@ im Salon.</textarea>
       if (prev) prev.remove();
       const div = document.createElement('div');
       div.id = 'storyToast';
-      const isMob = window.innerWidth <= 920;
-      div.style.cssText = isMob
-        ? 'position:fixed;top:calc(env(safe-area-inset-top, 0px) + 56px);left:50%;transform:translateX(-50%);background:rgba(12,26,16,0.94);color:#f0d57e;border:1px solid #c8a84b;padding:8px 14px;border-radius:999px;font-size:11.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.65);z-index:9999;max-width:92vw;text-align:center;'
-        : 'position:fixed;bottom:18px;right:18px;background:#102214;color:#f0d57e;border:1px solid #c8a84b;padding:10px 15px;border-radius:7px;font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,0.6);z-index:9999;max-width:90vw;';
+      div.className = 'hig-toast';
       div.innerText = msg;
       document.body.appendChild(div);
-      setTimeout(() => { if (div.parentNode) div.remove(); }, 3400);
+      requestAnimationFrame(() => div.classList.add('show'));
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        div.classList.remove('show');
+        setTimeout(() => { if (div.parentNode) div.remove(); }, 280);
+      }, 3100);
     }
   </script>
 </body>

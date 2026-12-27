@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#06120c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -46,6 +46,7 @@
     <div class="header-center-controls">
       <!-- FORMAT SWITCHER (SEGMENTED PILL) -->
       <div class="format-segmented-bar" id="formatSelector">
+        <div class="hig-seg-thumb" id="formatSegThumb" aria-hidden="true"></div>
         <button class="pill-btn active" data-format="story" title="Instagram Story &amp; TikTok (9:16)">
           <i class="fa-solid fa-mobile-screen"></i> <span>Story (9:16)</span>
         </button>
@@ -136,14 +137,17 @@
 
   <!-- MOBILE VIEW NAVIGATION (Screens <= 900px) -->
   <nav class="mobile-tab-nav" id="mobileTabNav">
-    <button class="mobile-tab-btn active" data-tab="editor" id="tabBtnEditor">
-      <i class="fa-solid fa-pen-to-square"></i>
-      <span>Plan bearbeiten</span>
-    </button>
-    <button class="mobile-tab-btn" data-tab="preview" id="tabBtnPreview">
-      <i class="fa-solid fa-eye"></i>
-      <span>Live-Vorschau</span>
-    </button>
+    <div class="mobile-seg-track" id="mobileSegTrack">
+      <div class="hig-seg-thumb" id="mobileTabThumb" aria-hidden="true"></div>
+      <button class="mobile-tab-btn active" data-tab="editor" id="tabBtnEditor">
+        <i class="fa-solid fa-pen-to-square"></i>
+        <span>Plan bearbeiten</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="preview" id="tabBtnPreview">
+        <i class="fa-solid fa-eye"></i>
+        <span>Live-Vorschau</span>
+      </button>
+    </div>
   </nav>
 
   <!-- MAIN APP CONTAINER -->
@@ -154,6 +158,7 @@
       
       <!-- SIDEBAR TABS (STREAMLINED EXECUTIVE UI) -->
       <div class="sidebar-tab-bar" id="sidebarTabBar">
+        <div class="hig-seg-thumb sidebar-tab-thumb" id="sidebarTabThumb" aria-hidden="true"></div>
         <button class="sidebar-tab-btn active" data-tab="tab-days" id="tabBtnDays">
           <i class="fa-solid fa-calendar-days"></i>
           <span>Wochenplan</span>
@@ -430,7 +435,8 @@
       </div>
 
       <!-- Canvas Center Container -->
-      <div class="canvas-scroll-wrapper">
+      <div class="canvas-scroll-wrapper" id="canvasScrollWrapper">
+        <div class="canvas-zoom-hud" id="streamplanZoomHud">100%</div>
         
         <!-- THE EXPORTABLE STREAMPLAN CARD (DOPPEL XP MINIMAL EDITORIAL) -->
         <div class="salon-card format-story editorial-pure font-playfair accent-gold" id="salonCard">
@@ -534,6 +540,7 @@
   <!-- DISCORD / X / INSTAGRAM SOCIAL TEXT MODAL -->
   <div class="caption-modal-overlay" id="captionModal">
     <div class="caption-modal-card social-modal-card">
+      <div class="hig-grabber-row"><div class="hig-grabber"></div></div>
       <div class="caption-header">
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="modal-icon-badge"><i class="fa-solid fa-bullhorn"></i></div>
@@ -628,6 +635,7 @@
   <!-- TWITCH HELIX & IGDB CONFIG MODAL -->
   <div class="caption-modal-overlay" id="twitchConfigModal">
     <div class="caption-modal-card twitch-modal-card">
+      <div class="hig-grabber-row"><div class="hig-grabber"></div></div>
       <div class="caption-header">
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="modal-icon-badge" style="background:rgba(145,70,255,0.2); color:#a855f7; border-color:#a855f7;"><i class="fa-brands fa-twitch"></i></div>
@@ -693,6 +701,7 @@
   <!-- GAME & COVER BROWSER MODAL (TWITCH HELIX + OFFLINE KATALOG) -->
   <div class="caption-modal-overlay" id="gameSearchModal">
     <div class="caption-modal-card game-search-modal-card">
+      <div class="hig-grabber-row"><div class="hig-grabber"></div></div>
       <div class="caption-header">
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="modal-icon-badge" style="background:rgba(212,175,55,0.15); color:var(--gold-accent); border-color:var(--gold-accent);"><i class="fa-solid fa-gamepad"></i></div>

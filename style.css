@@ -23,7 +23,10 @@
   /* Fonts */
   --font-serif-header: 'Cinzel', serif, Georgia;
   --font-serif-sub: 'Playfair Display', serif, 'Times New Roman';
-  --font-sans: 'Montserrat', 'Inter', -apple-system, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Montserrat", "Inter", system-ui, sans-serif;
+  --spring-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);
 
   /* Bevel border colors for 3D metallic plaques */
   --bevel-light: #f5df9e;
@@ -3806,6 +3809,366 @@ body {
   }
   .stage-editorial-bar {
     flex-wrap: wrap;
+  }
+}
+
+/* ==========================================================================
+   APPLE HIG & WWDC MOTION, LIQUID GLASS & GESTURE SYSTEM
+   ========================================================================== */
+body {
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.format-segmented-bar,
+.sidebar-tab-bar {
+  position: relative;
+}
+
+.hig-seg-thumb {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: calc(100% - 6px);
+  border-radius: 9px;
+  background: linear-gradient(135deg, rgba(240, 213, 126, 0.28), rgba(200, 168, 75, 0.14));
+  border: 0.5px solid rgba(252, 237, 190, 0.45);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform 0.42s var(--spring-sheet), width 0.42s var(--spring-sheet), opacity 0.2s ease;
+}
+.hig-seg-thumb.visible { opacity: 1; }
+
+.format-segmented-bar .pill-btn,
+.sidebar-tab-bar .sidebar-tab-btn,
+.mobile-tab-nav .mobile-tab-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.format-segmented-bar .pill-btn.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.sidebar-tab-thumb {
+  top: 4px;
+  height: calc(100% - 8px);
+  border-radius: 10px;
+}
+
+.btn,
+.pill-btn,
+.editorial-chip-btn,
+.stage-ed-btn,
+.filter-pill,
+.social-tab-btn,
+.sync-status-pill,
+.theme-dropdown-trigger,
+.game-grid-card,
+.mobile-action-btn,
+.mobile-tab-btn {
+  transition: transform 0.24s var(--spring-bounce), background 0.2s ease, border-color 0.2s ease, color 0.18s ease, box-shadow 0.2s ease;
+}
+.btn:active,
+.pill-btn:active,
+.editorial-chip-btn:active,
+.stage-ed-btn:active,
+.filter-pill:active,
+.social-tab-btn:active,
+.sync-status-pill:active,
+.theme-dropdown-trigger:active,
+.game-grid-card:active,
+.mobile-action-btn:active,
+.mobile-tab-btn:active {
+  transform: scale(0.95);
+}
+
+/* iOS Menu Popover Spring */
+.theme-dropdown-menu {
+  transform-origin: top right;
+  transition: opacity 0.26s var(--spring-sheet), transform 0.34s var(--spring-bounce), visibility 0.26s;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-radius: 16px;
+}
+
+/* iOS Modal Presentation + Background Scale */
+.app-layout {
+  transition: transform 0.44s var(--spring-sheet), filter 0.34s ease;
+  transform-origin: center top;
+}
+body.hig-modal-open .app-layout {
+  transform: scale(0.96);
+  filter: brightness(0.8);
+}
+
+.caption-modal-overlay,
+.video-modal-overlay {
+  background: rgba(3, 8, 5, 0.62);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  transition: opacity 0.32s var(--spring-sheet);
+}
+
+.caption-modal-card,
+.social-modal-card,
+.video-modal-card,
+.twitch-modal-card,
+.game-search-modal-card {
+  background: rgba(11, 22, 15, 0.88) !important;
+  backdrop-filter: blur(34px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  border-radius: 22px !important;
+  transform: translateY(28px) scale(0.95);
+  transition: transform 0.42s var(--spring-sheet), opacity 0.28s ease;
+}
+.caption-modal-overlay.active .caption-modal-card,
+.caption-modal-overlay.active .social-modal-card,
+.caption-modal-overlay.active .twitch-modal-card,
+.caption-modal-overlay.active .game-search-modal-card,
+.video-modal-overlay.active .video-modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.hig-grabber-row {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 2px 0 10px;
+  cursor: grab;
+  touch-action: none;
+}
+.hig-grabber {
+  width: 38px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Accordion Smooth Spring Reveal */
+.editor-day-card.expanded .day-edit-body {
+  animation: higAccordionOpen 0.34s var(--spring-sheet) both;
+}
+@keyframes higAccordionOpen {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes higViewFromRight {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes higViewFromLeft {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes higToastDrop {
+  from { opacity: 0; transform: translateY(-16px) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.canvas-zoom-hud {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px) scale(0.92);
+  background: rgba(12, 22, 14, 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.2);
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  z-index: 2500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.28s var(--spring-bounce);
+}
+.canvas-zoom-hud.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@media (max-width: 900px) {
+  .app-header {
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px !important;
+    background: rgba(7, 15, 10, 0.78) !important;
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  }
+
+  .format-segmented-bar {
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 0.5px solid rgba(255, 255, 255, 0.12);
+    padding: 3px;
+  }
+  .format-segmented-bar .pill-btn {
+    min-height: 36px;
+    border-radius: 10px;
+  }
+
+  /* Apple Segmented View Switcher */
+  .mobile-tab-nav {
+    padding: 8px 12px !important;
+    background: rgba(6, 14, 9, 0.82) !important;
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+  }
+  .mobile-seg-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    padding: 3px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 0.5px solid rgba(255, 255, 255, 0.12);
+  }
+  .mobile-seg-track .hig-seg-thumb {
+    top: 3px;
+    height: calc(100% - 6px);
+    border-radius: 11px;
+  }
+  .mobile-tab-btn {
+    min-height: 44px !important;
+    border-radius: 11px !important;
+    border-bottom: none !important;
+    background: transparent !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+  }
+  .mobile-tab-btn.active {
+    background: transparent !important;
+    color: var(--gold-bright) !important;
+    font-weight: 700 !important;
+  }
+
+  .sidebar-editor.hig-enter-left,
+  .stage-viewport.hig-enter-left {
+    animation: higViewFromLeft 0.34s var(--spring-sheet) both;
+  }
+  .sidebar-editor.hig-enter-right,
+  .stage-viewport.hig-enter-right {
+    animation: higViewFromRight 0.34s var(--spring-sheet) both;
+  }
+
+  .sidebar-tab-bar {
+    top: 62px !important;
+    background: rgba(8, 17, 11, 0.84) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  }
+
+  .editor-section,
+  .days-toolbar-card,
+  .accordion-day-card,
+  .editor-day-card {
+    border-radius: 16px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 0.5px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .day-summary-actions button,
+  .btn-icon-mini {
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 10px !important;
+  }
+
+  .canvas-scroll-wrapper {
+    touch-action: pan-y pinch-zoom;
+  }
+  #salonCard {
+    transition: transform 0.24s var(--spring-sheet);
+    will-change: transform;
+  }
+  #salonCard.is-pinching {
+    transition: none;
+  }
+
+  /* Floating iOS Liquid Glass Bottom Dock */
+  .mobile-bottom-bar {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+    border-radius: 22px !important;
+    padding: 7px 8px !important;
+    background: rgba(12, 22, 15, 0.82) !important;
+    backdrop-filter: blur(30px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
+    border: 0.5px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  }
+  .mobile-action-btn {
+    border-radius: 15px !important;
+    min-height: 50px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 0.5px solid rgba(255, 255, 255, 0.1) !important;
+  }
+  .mobile-action-btn.mobile-action-primary {
+    background: linear-gradient(135deg, rgba(240, 213, 126, 0.42), rgba(200, 168, 75, 0.26)) !important;
+    border-color: rgba(252, 237, 190, 0.55) !important;
+  }
+
+  /* iOS Bottom Sheet Modals */
+  .caption-modal-overlay,
+  .video-modal-overlay {
+    align-items: flex-end !important;
+    padding: 10px 10px calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  }
+  .caption-modal-card,
+  .social-modal-card,
+  .twitch-modal-card,
+  .game-search-modal-card,
+  .video-modal-card {
+    max-width: 100% !important;
+    border-radius: 26px !important;
+    padding: 12px 16px 18px !important;
+  }
+  .hig-grabber-row {
+    display: flex;
+  }
+
+  /* Dynamic Island Top Capsule Toast */
+  .toast-wrapper {
+    top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+    bottom: auto !important;
+    left: 14px !important;
+    right: 14px !important;
+    align-items: center !important;
+  }
+  .toast {
+    border-radius: 999px !important;
+    padding: 10px 16px !important;
+    background: rgba(14, 24, 16, 0.88) !important;
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+    border: 0.5px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+    width: auto !important;
+    max-width: min(92vw, 400px) !important;
+    animation: higToastDrop 0.38s var(--spring-bounce) both !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

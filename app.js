@@ -2541,6 +2541,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     modal.classList.add('active');
+    document.body.classList.add('hig-modal-open');
     renderGameSearchResults(input ? input.value : '', activeGameSearchFilter);
     if (input) setTimeout(() => input.focus(), 100);
   }
@@ -2548,6 +2549,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function closeGameSearchModal() {
     const modal = document.getElementById('gameSearchModal');
     if (modal) modal.classList.remove('active');
+    syncHigModalBodyClass();
   }
 
   async function renderGameSearchResults(query = '', filter = 'all') {
@@ -2673,11 +2675,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateTwitchStatusUI(Boolean(cfg.clientId && cfg.token));
     modal.classList.add('active');
+    document.body.classList.add('hig-modal-open');
   }
 
   function closeTwitchConfigModal() {
     const modal = document.getElementById('twitchConfigModal');
     if (modal) modal.classList.remove('active');
+    syncHigModalBodyClass();
   }
 
   function updateTwitchStatusUI(isConnected, customMsg) {
@@ -2959,6 +2963,46 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!modal) return;
     updateSocialModalContent();
     modal.classList.add('active');
+    document.body.classList.add('hig-modal-open');
+  }
+
+  function syncHigModalBodyClass() {
+    const anyOpen = Boolean(document.querySelector('.caption-modal-overlay.active, .video-modal-overlay.active'));
+    document.body.classList.toggle('hig-modal-open', anyOpen);
+  }
+
+  function triggerHaptic(ms = 8) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (e) {}
+  }
+
+  function syncSlidingThumb(containerSelector, thumbId, activeSelector) {
+    const container = document.querySelector(containerSelector);
+    const thumb = document.getElementById(thumbId);
+    if (!container || !thumb) return;
+    const activeBtn = container.querySelector(activeSelector);
+    if (!activeBtn) {
+      thumb.classList.remove('visible');
+      return;
+    }
+    const cRect = container.getBoundingClientRect();
+    const bRect = activeBtn.getBoundingClientRect();
+    if (bRect.width <= 0) {
+      thumb.classList.remove('visible');
+      return;
+    }
+    thumb.style.width = `${bRect.width}px`;
+    thumb.style.transform = `translateX(${bRect.left - cRect.left}px)`;
+    thumb.classList.add('visible');
+  }
+
+  function syncAllHigThumbs() {
+    requestAnimationFrame(() => {
+      syncSlidingThumb('#formatSelector', 'formatSegThumb', '.pill-btn.active');
+      syncSlidingThumb('#sidebarTabBar', 'sidebarTabThumb', '.sidebar-tab-btn.active');
+      syncSlidingThumb('#mobileSegTrack', 'mobileTabThumb', '.mobile-tab-btn.active');
+    });
   }
 
   // ==========================================
@@ -3293,11 +3337,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Sidebar Tabs Navigation
     document.querySelectorAll('#sidebarTabBar .sidebar-tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        triggerHaptic(6);
         document.querySelectorAll('#sidebarTabBar .sidebar-tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.sidebar-tab-pane').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
         const target = document.getElementById(btn.dataset.tab);
         if (target) target.classList.add('active');
+        syncAllHigThumbs();
       });
     });
 
@@ -3494,6 +3540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Format Switcher
     document.querySelectorAll('#formatSelector .pill-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        triggerHaptic(6);
         document.querySelectorAll('#formatSelector .pill-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.activeFormat = btn.dataset.format;
@@ -3503,6 +3550,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         updateResLabel();
         requestAnimationFrame(updateCardViewportScale);
+        syncAllHigThumbs();
         saveState();
       });
     });
@@ -3516,16 +3564,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btnCloseCaption = document.getElementById('btnCloseCaptionModal');
     const capModal = document.getElementById('captionModal');
+    const closeCaptionModal = () => {
+      if (capModal) capModal.classList.remove('active');
+      syncHigModalBodyClass();
+    };
     if (btnCloseCaption && capModal) {
-      btnCloseCaption.addEventListener('click', () => capModal.classList.remove('active'));
+      btnCloseCaption.addEventListener('click', closeCaptionModal);
       capModal.addEventListener('click', (e) => {
-        if (e.target === capModal) capModal.classList.remove('active');
+        if (e.target === capModal) closeCaptionModal();
       });
     }
 
     const btnDismiss = document.getElementById('btnDismissSocialModal');
     if (btnDismiss && capModal) {
-      btnDismiss.addEventListener('click', () => capModal.classList.remove('active'));
+      btnDismiss.addEventListener('click', closeCaptionModal);
     }
 
     document.querySelectorAll('.social-tab-btn').forEach(btn => {
@@ -3986,21 +4038,33 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setMobileView(view) {
+    const prevView = currentMobileView;
     currentMobileView = view === 'preview' ? 'preview' : 'editor';
     const tabBtnEditor = document.getElementById('tabBtnEditor');
     const tabBtnPreview = document.getElementById('tabBtnPreview');
     const sidebar = document.getElementById('sidebarEditor');
     const stage = document.querySelector('.stage-viewport');
 
-    if (sidebar) sidebar.style.display = '';
-    if (stage) stage.style.display = '';
+    if (sidebar) {
+      sidebar.style.display = '';
+      sidebar.classList.remove('hig-enter-left', 'hig-enter-right');
+    }
+    if (stage) {
+      stage.style.display = '';
+      stage.classList.remove('hig-enter-left', 'hig-enter-right');
+    }
 
     if (tabBtnEditor) tabBtnEditor.classList.toggle('active', currentMobileView === 'editor');
     if (tabBtnPreview) tabBtnPreview.classList.toggle('active', currentMobileView === 'preview');
 
     if (isMobileViewport()) {
+      triggerHaptic(7);
       document.body.classList.toggle('mobile-view-editor', currentMobileView === 'editor');
       document.body.classList.toggle('mobile-view-preview', currentMobileView === 'preview');
+      if (prevView !== currentMobileView) {
+        if (currentMobileView === 'preview' && stage) stage.classList.add('hig-enter-right');
+        if (currentMobileView === 'editor' && sidebar) sidebar.classList.add('hig-enter-left');
+      }
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (currentMobileView === 'preview') {
         requestAnimationFrame(updateCardViewportScale);
@@ -4009,6 +4073,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.classList.remove('mobile-view-editor', 'mobile-view-preview');
       updateCardViewportScale();
     }
+    syncAllHigThumbs();
   }
 
   function syncResponsiveViewport() {
@@ -4031,6 +4096,152 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.classList.remove('mobile-view-editor', 'mobile-view-preview');
       updateCardViewportScale();
     }
+    syncAllHigThumbs();
+  }
+
+  function setupHigMobileGestures() {
+    // 1) Horizontal swipe between Editor & Live-Vorschau
+    const layout = document.querySelector('.app-layout');
+    if (layout) {
+      let swX = null;
+      let swY = null;
+      layout.addEventListener('touchstart', (e) => {
+        if (!isMobileViewport() || e.touches.length !== 1) { swX = null; return; }
+        if (e.target.closest('input, textarea, select, [contenteditable="true"], .salon-card')) {
+          swX = null;
+          return;
+        }
+        swX = e.touches[0].clientX;
+        swY = e.touches[0].clientY;
+      }, { passive: true });
+      layout.addEventListener('touchend', (e) => {
+        if (swX === null || !isMobileViewport()) return;
+        const endX = e.changedTouches?.[0]?.clientX ?? swX;
+        const endY = e.changedTouches?.[0]?.clientY ?? swY;
+        const dx = endX - swX;
+        const dy = endY - swY;
+        swX = null;
+        if (Math.abs(dx) > 76 && Math.abs(dx) > Math.abs(dy) * 1.7) {
+          if (dx < 0 && currentMobileView === 'editor') setMobileView('preview');
+          if (dx > 0 && currentMobileView === 'preview') setMobileView('editor');
+        }
+      });
+    }
+
+    // 2) Interactive Pinch-to-Zoom + Double-Tap Zoom on Mobile Live-Vorschau
+    const wrapper = document.getElementById('canvasScrollWrapper');
+    const card = document.getElementById('salonCard');
+    const zoomHud = document.getElementById('streamplanZoomHud');
+    if (wrapper && card) {
+      let userZoom = 1;
+      let baseScale = 1;
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+      let lastTap = 0;
+      let hudTimer = null;
+
+      const showHud = (z) => {
+        if (!zoomHud) return;
+        zoomHud.textContent = `${Math.round(z * 100)}%`;
+        zoomHud.classList.add('visible');
+        clearTimeout(hudTimer);
+        hudTimer = setTimeout(() => zoomHud.classList.remove('visible'), 1000);
+      };
+
+      const applyZoom = (z) => {
+        userZoom = Math.max(1, Math.min(2.2, z));
+        const m = card.style.transform.match(/scale\(([\d.]+)\)/);
+        if (m) baseScale = parseFloat(m[1]) || baseScale;
+        const finalScale = baseScale * userZoom;
+        card.style.transform = `scale(${finalScale.toFixed(4)})`;
+      };
+
+      wrapper.addEventListener('touchstart', (e) => {
+        if (!isMobileViewport()) return;
+        if (e.touches.length === 2) {
+          card.classList.add('is-pinching');
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartZoom = userZoom;
+        }
+      }, { passive: true });
+
+      wrapper.addEventListener('touchmove', (e) => {
+        if (!isMobileViewport() || e.touches.length !== 2 || pinchStartDist <= 0) return;
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        applyZoom(pinchStartZoom * (d / pinchStartDist));
+        showHud(userZoom);
+      }, { passive: true });
+
+      wrapper.addEventListener('touchend', (e) => {
+        card.classList.remove('is-pinching');
+        if (e.touches.length < 2) pinchStartDist = 0;
+        if (e.touches.length === 0 && e.changedTouches.length === 1 && isMobileViewport()) {
+          if (e.target.closest('[contenteditable="true"]')) return;
+          const now = Date.now();
+          if (now - lastTap < 300) {
+            triggerHaptic(8);
+            applyZoom(userZoom > 1.05 ? 1 : 1.45);
+            showHud(userZoom);
+            lastTap = 0;
+          } else {
+            lastTap = now;
+          }
+        }
+      });
+    }
+
+    // 3) Interactive Swipe-Down-to-Dismiss on Mobile Bottom Sheet Modals
+    [
+      { overlayId: 'captionModal', closeFn: () => { document.getElementById('captionModal')?.classList.remove('active'); syncHigModalBodyClass(); } },
+      { overlayId: 'twitchConfigModal', closeFn: closeTwitchConfigModal },
+      { overlayId: 'gameSearchModal', closeFn: closeGameSearchModal }
+    ].forEach(({ overlayId, closeFn }) => {
+      const overlay = document.getElementById(overlayId);
+      const cardEl = overlay?.querySelector('.caption-modal-card');
+      if (!overlay || !cardEl) return;
+      let startY = null;
+      let deltaY = 0;
+      cardEl.addEventListener('touchstart', (e) => {
+        if (!isMobileViewport() || e.target.closest('input, textarea, select, button, .game-results-grid')) {
+          startY = null;
+          return;
+        }
+        startY = e.touches[0]?.clientY ?? null;
+        deltaY = 0;
+        cardEl.style.transition = 'none';
+      }, { passive: true });
+      cardEl.addEventListener('touchmove', (e) => {
+        if (startY === null || !e.touches[0]) return;
+        deltaY = Math.max(0, e.touches[0].clientY - startY);
+        if (deltaY > 4) cardEl.style.transform = `translateY(${deltaY}px)`;
+      }, { passive: true });
+      cardEl.addEventListener('touchend', () => {
+        if (startY === null) return;
+        cardEl.style.transition = '';
+        if (deltaY > 90) {
+          triggerHaptic(10);
+          closeFn();
+        }
+        cardEl.style.transform = '';
+        startY = null;
+        deltaY = 0;
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('captionModal')?.classList.remove('active');
+        closeTwitchConfigModal();
+        closeGameSearchModal();
+        syncHigModalBodyClass();
+      }
+    });
   }
 
   function updateResLabel() {
@@ -4088,7 +4299,9 @@ document.addEventListener('DOMContentLoaded', () => {
     renderDaysSidebar();
     renderCardDays();
     setupEventListeners();
+    setupHigMobileGestures();
     syncResponsiveViewport();
+    syncAllHigThumbs();
     updateCounterBadge();
     initGoldDust();
     syncInitialSavedStateToCloud(hadSavedPlan);
